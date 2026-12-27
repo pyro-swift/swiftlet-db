@@ -1,6 +1,6 @@
 {
-  "name": "swiftletdb",
-  "version": "1.1.0",
+  "name": "swiftlet-db",
+  "version": "1.2.0",
   "description": "An in-memory database for JavaScript (~7.5 KiB gzipped).",
   "type": "module",
   "main": "./dist/index.js",

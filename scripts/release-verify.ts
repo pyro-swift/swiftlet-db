@@ -205,14 +205,14 @@ async function main(): Promise<void> {
     });
     if (!installedOk) throw new Error("tarball installation failed");
 
-    const installed = join(consumer, "node_modules/swiftletdb");
+    const installed = join(consumer, "node_modules/swiftlet-db");
     const manifest = JSON.parse(await readFile(join(installed, "package.json"), "utf8")) as Record<
       string,
       unknown
     >;
 
     await check("identity-and-license", async () => {
-      assert.equal(manifest.name, "swiftletdb");
+      assert.equal(manifest.name, "swiftlet-db");
       assert.equal(manifest.version, packageFact!.version);
       assert.equal(manifest.license, "MIT");
       assert.equal(manifest.type, "module");
@@ -221,7 +221,7 @@ async function main(): Promise<void> {
       if (!license.includes("Permission is hereby granted")) {
         throw new Error("LICENSE is missing the MIT grant");
       }
-      return `swiftletdb@${String(manifest.version)} MIT license present`;
+      return `swiftlet-db@${String(manifest.version)} MIT license present`;
     });
 
     await check("zero-runtime-dependencies", async () => {
@@ -264,7 +264,7 @@ async function main(): Promise<void> {
         const text = await readFile(join(installed, path), "utf8");
         if (text.length === 0) throw new Error(`${path} is empty`);
       }
-      return "core and swiftletdb/offline expose runtime and declarations";
+      return "core and swiftlet-db/offline expose runtime and declarations";
     });
 
     await check("dist-isolation", async () => {
@@ -304,13 +304,13 @@ async function main(): Promise<void> {
     await writeFile(
       join(consumer, "consumer.mjs"),
       `import assert from "node:assert/strict";
-import { createDb } from "swiftletdb";
+import { createDb } from "swiftlet-db";
 import {
   OfflineCapabilityError,
   createOfflineDb,
   probeOfflineSupport,
   restoreBackup,
-} from "swiftletdb/offline";
+} from "swiftlet-db/offline";
 
 const db = createDb();
 const orders = db.createCollection("orders");
@@ -366,7 +366,7 @@ console.log("release-node-consumer: ok");
       if (!output.includes("release-node-consumer: ok")) {
         throw new Error(`unexpected Node consumer output: ${output}`);
       }
-      return "Node ESM imported swiftletdb and swiftletdb/offline from the tarball";
+      return "Node ESM imported swiftlet-db and swiftlet-db/offline from the tarball";
     });
 
     await writeFile(
@@ -377,12 +377,12 @@ console.log("release-node-consumer: ok");
   type Key,
   type Query,
   type Range,
-} from "swiftletdb";
+} from "swiftlet-db";
 import {
   restoreBackup,
   type OfflineBackup,
   type OfflineDatabase,
-} from "swiftletdb/offline";
+} from "swiftlet-db/offline";
 
 interface Order {
   readonly id: string;
@@ -456,8 +456,8 @@ void restore;
 
     await writeFile(
       join(consumer, "browser-consumer.mjs"),
-      `import { createDb } from "swiftletdb";
-import { probeOfflineSupport, restoreBackup } from "swiftletdb/offline";
+      `import { createDb } from "swiftlet-db";
+import { probeOfflineSupport, restoreBackup } from "swiftlet-db/offline";
 
 const db = createDb();
 const orders = db.createCollection("orders");
@@ -507,7 +507,7 @@ window.__swiftletdbConsumer = {
       const size = await bundleSize(join(installed, "dist/index.js"));
       const within = size.gzipBytes <= CORE_BUDGET_BYTES;
       sizes.push({
-        entry: "swiftletdb",
+        entry: "swiftlet-db",
         minifiedBytes: size.minifiedBytes,
         gzipBytes: size.gzipBytes,
         budgetBytes: CORE_BUDGET_BYTES,
@@ -524,7 +524,7 @@ window.__swiftletdbConsumer = {
     await check("optional-size", async () => {
       const size = await bundleSize(join(installed, "dist/offline/index.js"));
       sizes.push({
-        entry: "swiftletdb/offline",
+        entry: "swiftlet-db/offline",
         minifiedBytes: size.minifiedBytes,
         gzipBytes: size.gzipBytes,
         budgetBytes: null,

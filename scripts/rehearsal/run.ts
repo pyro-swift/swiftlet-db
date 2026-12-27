@@ -1070,11 +1070,11 @@ async function main(): Promise<void> {
           logLevel: "silent",
         });
         const inputs = Object.keys(result.metafile?.inputs ?? {});
-        if (!inputs.some((input) => input.includes("node_modules/swiftletdb/dist/offline/index.js"))) {
-          throw new Error("The app bundle did not resolve swiftletdb/offline from the installed tarball");
+        if (!inputs.some((input) => input.includes("node_modules/swiftlet-db/dist/offline/index.js"))) {
+          throw new Error("The app bundle did not resolve swiftlet-db/offline from the installed tarball");
         }
-        if (!inputs.some((input) => input.includes("node_modules/swiftletdb/dist/"))) {
-          throw new Error("The app bundle has no packed swiftletdb entry");
+        if (!inputs.some((input) => input.includes("node_modules/swiftlet-db/dist/"))) {
+          throw new Error("The app bundle has no packed swiftlet-db entry");
         }
         if (inputs.some((input) => input.includes("/src/"))) {
           throw new Error("The app bundle resolved source files instead of the packed dist");

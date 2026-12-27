@@ -4,9 +4,9 @@ This changelog includes inherited upstream releases and changes to swiftletDB. T
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased (swiftletDB)
+## 1.2.0 — 2026-12-27
 
-- Rename the source package to `swiftletdb`; no npm publication yet.
+- Rename and publish the package as `swiftlet-db` (including `./offline` export).
 - Align documentation, development commands, and benchmark tooling with the new name. Historical upstream receipts and storage/backup identifiers remain unchanged.
 
 ## 1.1.0 — 2026-12-05

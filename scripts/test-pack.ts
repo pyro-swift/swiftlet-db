@@ -66,7 +66,7 @@ try {
   );
   await writeFile(
     join(consumer, "consumer.mjs"),
-    `import { createDb } from "swiftletdb";
+    `import { createDb } from "swiftlet-db";
 import {
   BACKUP_FORMAT_VERSION,
   FORMAT_VERSION,
@@ -78,7 +78,7 @@ import {
   probeOfflineSupport,
   readMigrationRecovery,
   restoreBackup,
-} from "swiftletdb/offline";
+} from "swiftlet-db/offline";
 
 const db = createDb();
 const orders = db.createCollection("orders");
@@ -279,7 +279,7 @@ console.log("pack-consumer-node: ok");
   type Query,
   type Range,
   type Transaction,
-} from "swiftletdb";
+} from "swiftlet-db";
 import {
   BACKUP_FORMAT_VERSION,
   FORMAT_VERSION,
@@ -288,12 +288,12 @@ import {
   clearMigrationRecovery,
   readMigrationRecovery,
   restoreBackup,
-} from "swiftletdb/offline";
+} from "swiftlet-db/offline";
 import type {
   OfflineBackup,
   OfflineDatabase,
   OfflineSupport,
-} from "swiftletdb/offline";
+} from "swiftlet-db/offline";
 
 interface Order {
   readonly id: string;
@@ -406,7 +406,7 @@ export {};
     encoding: "utf8",
   });
 
-  const installedDirectory = join(consumer, "node_modules/swiftletdb");
+  const installedDirectory = join(consumer, "node_modules/swiftlet-db");
   const installedManifest = JSON.parse(
     await readFile(join(installedDirectory, "package.json"), "utf8"),
   ) as {
@@ -491,7 +491,7 @@ export {};
       "--entry",
       packedOfflineEntry,
       "--label",
-      "packed swiftletdb/offline",
+      "packed swiftlet-db/offline",
     ],
     { cwd: root, encoding: "utf8", timeout: 10 * 60 * 1000 },
   );
