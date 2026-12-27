@@ -77,11 +77,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/PyroSwift-Studio/swiftletDB.git"
+    "url": "git+https://github.com/pyro-swift/swiftlet-db.git"
   },
-  "homepage": "https://github.com/PyroSwift-Studio/swiftletDB#readme",
+  "homepage": "https://github.com/pyro-swift/swiftlet-db#readme",
   "bugs": {
-    "url": "https://github.com/PyroSwift-Studio/swiftletDB/issues"
+    "url": "https://github.com/pyro-swift/swiftlet-db/issues"
   },
   "dependencies": {},
   "devDependencies": {
