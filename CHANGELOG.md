@@ -4,6 +4,10 @@ This changelog includes inherited upstream releases and changes to swiftletDB. T
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.2.1 — 2026-12-27
+
+- Update `repository`, `homepage`, `bugs`, and `README.md` clone URLs to `https://github.com/pyro-swift/swiftlet-db`.
+
 ## 1.2.0 — 2026-12-27
 
 - Rename and publish the package as `swiftlet-db` (including `./offline` export).

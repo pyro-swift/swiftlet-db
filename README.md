@@ -14,7 +14,7 @@ Zero dependencies. Live queries, atomic batches, optional IndexedDB persistence.
 Build from source (npm release pending):
 
 ```sh
-git clone https://github.com/PyroSwift-Studio/swiftletDB.git
+git clone https://github.com/pyro-swift/swiftlet-db.git
 cd swiftletDB
 npm ci && npm pack
 # In your app: npm install /path/to/swiftletDB/swiftletdb-1.1.0.tgz
