@@ -66,7 +66,7 @@ try {
   );
   await writeFile(
     join(consumer, "consumer.mjs"),
-    `import { createDb } from "swiftlet-db";
+    `import { createDb, restoreSnapshot } from "swiftlet-db";
 import {
   BACKUP_FORMAT_VERSION,
   FORMAT_VERSION,
@@ -139,6 +139,8 @@ if (orders.delete("1") !== true) throw new Error("delete hit false");
 if (orders.get("1") !== undefined) throw new Error("delete not visible");
 if (orders.delete("1") !== false) throw new Error("second delete hit");
 if (orders.get(1)?.status !== "numeric-updated") throw new Error("delete crossed key types");
+const reloaded = restoreSnapshot(JSON.parse(JSON.stringify(db.snapshot())));
+if (reloaded.collection("orders").get(1)?.status !== "numeric-updated") throw new Error("packed snapshot restore failed");
 orders.insert({ id: "1", status: "reinserted" });
 if (orders.get("1")?.status !== "reinserted") throw new Error("reinsert after delete failed");
 orders.insert({ id: "q-a", status: "queued", amount: 2 });
@@ -274,6 +276,8 @@ console.log("pack-consumer-node: ok");
     join(consumer, "consumer.ts"),
     `import {
   createDb,
+  restoreSnapshot,
+  type Snapshot,
   type Collection,
   type Key,
   type Query,
@@ -304,6 +308,8 @@ interface Order {
 const db = createDb();
 const orders: Collection<Order> = db.createCollection<Order>("orders");
 orders.insert({ id: "1", status: "open", amount: 10 });
+const snapshot: Snapshot = db.snapshot();
+const restoredOrder: Order | undefined = restoreSnapshot(snapshot).collection<Order>("orders").get("1");
 const found: Order | undefined = orders.get("1");
 const key: Key = found?.id ?? "none";
 const updated: boolean = orders.update("1", { status: "paid" });

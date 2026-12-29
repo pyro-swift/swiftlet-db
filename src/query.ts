@@ -128,39 +128,45 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
     if (host === undefined) {
       throw new Error("This query cannot be subscribed to");
     }
-    let incremental: TopKSubscription | undefined;
+    let plan: TopKSubscription | string = "incremental top-K not supported";
     if (host.supportsIncrementalTopK === true) {
       try {
-        incremental = this.#createIncrementalSubscription();
+        plan = this.#createIncrementalSubscription();
       } catch {
-        incremental = undefined;
+        plan = "subscription setup failed";
       }
     }
     return host.subscribe(
       () => this.exec() as unknown as Row[],
       (rows) => listener(rows as unknown as T[]),
       onError,
-      incremental,
+      typeof plan === "string" ? undefined : plan,
+      () => {
+        const reason = typeof plan === "string" ? plan : plan.fallbackReason();
+        const order = this.#order;
+        return {
+          collection: this.#indexAccess?.name ?? null,
+          mode: reason === null ? "incremental" : "full",
+          reason,
+          orderBy: order ? { field: order.field, direction: order.direction } : null,
+          limit: this.#limit ?? null,
+        };
+      },
     );
   }
 
-  #createIncrementalSubscription(): TopKSubscription | undefined {
+  #createIncrementalSubscription(): TopKSubscription | string {
     const order = this.#order;
     const limit = this.#limit;
     const access = this.#indexAccess;
-    if (
-      order === undefined ||
-      order.cursor !== undefined ||
-      limit === undefined ||
-      limit < 1 ||
-      access === undefined ||
-      !isRangeIndexEnabled()
-    ) {
-      return undefined;
-    }
+    if (!order) return "no orderBy";
+    if (order.cursor) return "cursor query";
+    if (limit === undefined || limit < 1) return "no positive limit";
+    if (!access) return "no index access";
+    if (!isRangeIndexEnabled()) return "range index disabled";
     const rows = access.rows();
     const index = access.index(order.field);
-    if (index.entryCount(rows) !== rows.size) return undefined;
+    if (index.entryCount(rows) !== rows.size) return "missing sort field";
     return new TopKSubscription({
       name: access.name,
       rows: access.rows,

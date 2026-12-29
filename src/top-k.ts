@@ -82,6 +82,11 @@ export class TopKSubscription implements IncrementalSubscription {
     this.#cached = new Set(this.#keys);
   }
 
+  fallbackReason(): string | null {
+    if (!this.#supported) return "missing sort field";
+    return isRangeIndexEnabled() ? null : "range index disabled";
+  }
+
   update(changes: CommitChanges): Row[] | undefined {
     if (!this.#supported) {
       topKStats.fallbacks += 1;
