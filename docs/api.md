@@ -117,6 +117,18 @@ On unchanged data, paging returns each match once in query order. The cursor row
 - The returned unsubscribe function is idempotent, releases the subscription, and suppresses queued notifications.
 - Subscribing inside `db.batch` is rejected and poisons the batch; queries created inside a batch also reject subscription.
 
+## Commit notifications (`db.onCommit`)
+
+`db.onCommit(listener)` returns an idempotent unsubscribe function. Each active
+listener receives its own event containing the committed version and a map
+of collection names to net inserted, updated, and deleted keys. Changing one
+event does not affect the database or another listener's event.
+
+A data-changing direct write or batch emits one event; failed, aborted, and
+no-op commits emit none. Listener errors do not interrupt other listeners.
+Writes made during delivery are announced after the current commit.
+Listeners unsubscribed before their turn are skipped.
+
 ## Incremental ordered top-K
 
 Subscriptions whose query has both `orderBy` and `limit` use an incremental ordered candidate cache when the collection has a shared index for the sort field and every row has that field.

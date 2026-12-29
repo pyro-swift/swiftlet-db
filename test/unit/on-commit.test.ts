@@ -258,3 +258,36 @@ test("onCommit is rejected inside a batch and poisons it", () => {
   db.batch(() => {});
   orders.insert({ id: "b" });
 });
+
+test("each active listener receives independent commit event data", () => {
+  const db = createDb();
+  const orders = db.createCollection<Order>("orders");
+  const seen: CommitEvent[] = [];
+  const versions: number[] = [];
+  db.onCommit((event) => {
+    const version = event.version;
+    // Model a JavaScript consumer, where TypeScript readonly is not enforced.
+    const mutable = event as unknown as {
+      version: number;
+      collections: Map<string, { inserted: Key[]; updated: Key[]; deleted: Key[] }>;
+    };
+    mutable.version = 99;
+    mutable.collections.get("orders")!.inserted.length = 0;
+    mutable.collections.clear();
+    if (version === 1) orders.insert({ id: "b" });
+  });
+  const stop = db.onCommit((event) => {
+    seen.push(event);
+    versions.push(db.version);
+  });
+  orders.insert({ id: "a" });
+  assert.deepEqual(versions, [1, 2]);
+  assert.deepEqual(seen.map((event) => [event.version, delta(event, "orders")]), [
+    [1, { inserted: ["a"], updated: [], deleted: [] }],
+    [2, { inserted: ["b"], updated: [], deleted: [] }],
+  ]);
+  assert.deepEqual(orders.where({}).exec().map((row) => row.id), ["a", "b"]);
+  stop();
+  orders.insert({ id: "c" });
+  assert.equal(seen.length, 2);
+});
