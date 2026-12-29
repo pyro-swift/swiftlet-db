@@ -1,6 +1,6 @@
-# Offline Mode Reference (`swiftletdb/offline`)
+# Offline Mode Reference (`swiftlet-db/offline`)
 
-`swiftletdb/offline` is an optional, separate entry point for a durable single-writer browser database backed by IndexedDB. The in-memory core remains synchronous and dependency-free.
+`swiftlet-db/offline` is an optional, separate entry point for a durable single-writer browser database backed by IndexedDB. The in-memory core remains synchronous and dependency-free.
 
 ## Requirements and capability probing
 
@@ -13,7 +13,7 @@ import {
   createOfflineDb,
   openOfflineDb,
   probeOfflineSupport,
-} from "swiftletdb/offline";
+} from "swiftlet-db/offline";
 
 const support = await probeOfflineSupport();
 if (
@@ -107,7 +107,7 @@ import {
   clearMigrationRecovery,
   readMigrationRecovery,
   restoreBackup,
-} from "swiftletdb/offline";
+} from "swiftlet-db/offline";
 
 const recovery = await readMigrationRecovery("orders");
 if (recovery) {

@@ -1,5 +1,7 @@
 # P0-1 batch scaling
 
+Historical run. Identifiers below match the original results. For current comparison figures see [COMPARE.md](COMPARE.md).
+
 **P0-1 status.** The 160k two-row transaction passes both latency targets
 (P50 < 0.15 ms and P95 < 0.30 ms) on the synthetic fixture. Cold hydration
 still exceeds both 20 MB and 60 ms. Work stopped at P0-1 after the diagnostic

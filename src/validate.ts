@@ -25,7 +25,7 @@ export function duplicateKeyError(collection: string, id: Key): Error {
   );
 }
 
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
+export function isPlainRecord(value: unknown): value is Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return false;
   }
@@ -78,26 +78,13 @@ function snapshotFlatProperties(
   }
   if (snapshot !== undefined) return snapshot;
 
-  // Validation above established that every own key is an enumerable string
-  // declared to hold a scalar, so this re-read copies exactly the validated
-  // key set. Spread defines own data properties (CreateDataProperty) rather
-  // than assigning them, so an own "__proto__" key stays ordinary data and no
-  // setter runs. It also clones the caller's record shape: a 5-key literal or
-  // JSON-parsed row yields 64 B of in-object slots, whereas per-key stores on a
-  // fresh object force a 40 B PropertyArray for the fifth field.
-  //
-  // The clone re-reads each value with [[Get]], so a Proxy can return something
-  // other than the validated descriptor value. This walk rejects a non-scalar,
-  // keeping the string-keyed values flat scalars; a divergent scalar is stored
-  // as read (only a Proxy can diverge). The descriptor pass rejects a source
-  // that exposes symbol keys, but the clone calls [[OwnPropertyKeys]] again: a
-  // stateful Proxy can add an enumerable symbol there, and this string-keyed
-  // walk cannot see it. Such a key is unreadable from every public path
-  // (queries, predicates and get() copies use string names), and only an
-  // update's spread carries it forward. Checking the clone for symbols costs
-  // ~4.7 ms per 160k rows (median of 3 runs), so it is documented, not done.
-  // The own-key guard ignores enumerable members added to Object.prototype.
+  // Spread preserves the compact object layout and treats "__proto__" as data.
+  // A Proxy can change its keys or values between validation and copying, so
+  // check the owned clone before it enters the database.
   const row = { ...record } as Record<string, unknown>;
+  if (Object.getOwnPropertySymbols(row).length !== 0) {
+    throw new Error("Record must not contain symbol keys");
+  }
   for (const name in row) {
     if (!hasOwn.call(row, name)) continue;
     if (!isScalar(row[name])) {

@@ -16,11 +16,19 @@ interface Gaps {
   readonly webkit: { readonly available: boolean; readonly reason?: string };
 }
 
-const node = JSON.parse(await readFile(join(results, "v0.1-node.json"), "utf8")) as StoredResult;
-const chrome = JSON.parse(await readFile(join(results, "v0.1-chrome.json"), "utf8")) as StoredResult;
+function readBenchmark(text: string): StoredResult {
+  return JSON.parse(text, (key, value) => {
+    if (key !== "implementation") return value;
+    if (value === "koi") return "swiftletdb";
+    return value === "koi-offline" ? "swiftletdb-offline" : value;
+  }) as StoredResult;
+}
+
+const node = readBenchmark(await readFile(join(results, "v0.1-node.json"), "utf8")) as StoredResult;
+const chrome = readBenchmark(await readFile(join(results, "v0.1-chrome.json"), "utf8")) as StoredResult;
 let webkit: StoredResult | undefined;
 try {
-  webkit = JSON.parse(await readFile(join(results, "v0.1-webkit.json"), "utf8")) as StoredResult;
+  webkit = readBenchmark(await readFile(join(results, "v0.1-webkit.json"), "utf8")) as StoredResult;
 } catch {
   webkit = undefined;
 }
@@ -45,7 +53,7 @@ if (webkit !== undefined && JSON.stringify(webkit.meta.scales) !== scaleConfig) 
   throw new Error("Node and WebKit scale configurations differ");
 }
 
-const implementations = ["native", "koi", "lokijs"];
+const implementations = ["native", "swiftletdb", "lokijs"];
 const targetReadsPerSecond = 2_000_000;
 const targetMixedWritesPerSecond = 200_000;
 const targetGzipBytes = 10 * 1024;
@@ -143,11 +151,11 @@ function pointTables(result: StoredResult): string[] {
 
 function mixDisclosure(result: StoredResult): string {
   const firstScale = result.meta.scales[0]!;
-  const a = point(result, firstScale.rows, "ycsb-a", "koi").aggregate;
+  const a = point(result, firstScale.rows, "ycsb-a", "swiftletdb").aggregate;
   const aTotal = a.reads.count + a.updates.count;
   const aReadPct = (100 * a.reads.count) / aTotal;
   const shares = result.meta.scales.map((scale) => {
-    const b = point(result, scale.rows, "ycsb-b", "koi").aggregate;
+    const b = point(result, scale.rows, "ycsb-b", "swiftletdb").aggregate;
     const total = b.reads.count + b.updates.count;
     return `${decimal((100 * b.updates.count) / total, 2)}% updates at ${int(scale.rows)} rows`;
   });
@@ -183,8 +191,8 @@ function gapRows(result: StoredResult): string[] {
   const lines: string[] = [];
   for (const scale of result.meta.scales) {
     const nativeRead = point(result, scale.rows, "ycsb-c", "native");
-    const koiRead = point(result, scale.rows, "ycsb-c", "koi");
-    const koiUpdate = point(result, scale.rows, "ycsb-a", "koi").aggregate.updates;
+    const koiRead = point(result, scale.rows, "ycsb-c", "swiftletdb");
+    const koiUpdate = point(result, scale.rows, "ycsb-a", "swiftletdb").aggregate.updates;
     const readGap = `${gapText(targetReadsPerSecond, koiRead.aggregate.medianThroughput)}${scale.rows >= 100_000 ? "†" : ""}`;
     lines.push(
       `| ${result.meta.runtime} | ${int(scale.rows)} | ${int(koiRead.aggregate.medianThroughput)} | ${readGap} | ${int(koiUpdate.medianThroughput)} | ${gapText(targetMixedWritesPerSecond, koiUpdate.medianThroughput)} | ${int(nativeRead.aggregate.medianThroughput)} |`,
@@ -200,7 +208,7 @@ function optimizationCandidate(): string {
     | undefined;
   for (const scale of node.meta.scales) {
     const native = point(node, scale.rows, "ycsb-c", "native").aggregate.medianThroughput;
-    const koi = point(node, scale.rows, "ycsb-c", "koi").aggregate.medianThroughput;
+    const koi = point(node, scale.rows, "ycsb-c", "swiftletdb").aggregate.medianThroughput;
     const ratio = native / koi;
     if (best === undefined || ratio > best.ratio) {
       best = { scale: scale.rows, native, koi, ratio };
@@ -313,7 +321,7 @@ for (const size of node.size ?? []) {
     `| ${size.implementation} | ${int(size.minifiedBytes)} | ${int(size.gzipBytes)} | ${sizeGapText(size.gzipBytes)} |`,
   );
 }
-const koiSize = (node.size ?? []).find((entry) => entry.implementation === "koi");
+const koiSize = (node.size ?? []).find((entry) => entry.implementation === "swiftletdb");
 const lokiSize = (node.size ?? []).find((entry) => entry.implementation === "lokijs");
 if (koiSize !== undefined) {
   lines.push("");
@@ -338,7 +346,7 @@ const mixedRatios: number[] = [];
 for (const result of [node, chrome, ...(webkit === undefined ? [] : [webkit])]) {
   for (const scale of result.meta.scales) {
     mixedRatios.push(
-      point(result, scale.rows, "ycsb-a", "koi").aggregate.updates.medianThroughput /
+      point(result, scale.rows, "ycsb-a", "swiftletdb").aggregate.updates.medianThroughput /
         targetMixedWritesPerSecond,
     );
   }
@@ -360,7 +368,7 @@ lines.push("");
 lines.push("## Semantic caveats");
 lines.push("");
 for (const caveat of node.meta.caveats) {
-  lines.push(`- ${caveat}`);
+  lines.push(`- ${caveat.replace(/KoiDB/g, "swiftletDB")}`);
 }
 lines.push("- All measured workloads run single-threaded on the main thread/event loop; no workers are used.");
 lines.push("");
