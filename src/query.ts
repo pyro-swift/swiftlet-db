@@ -211,10 +211,11 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
   }
 
   #evaluate(detach: boolean): Row[] {
+    const limit = this.#limit;
     const rows: Array<readonly [Key, Row]> = [];
     const indexed = this.#visitMatches((key, row, ordered) => {
       rows.push([key, row]);
-      return !ordered || this.#limit === undefined || rows.length < this.#limit;
+      return (!ordered && this.#order !== undefined) || limit === undefined || rows.length < limit;
     });
 
     const order = this.#order;
@@ -228,7 +229,6 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
       });
     }
 
-    const limit = this.#limit;
     const visible = limit === undefined || limit >= rows.length
       ? rows
       : rows.slice(0, limit);

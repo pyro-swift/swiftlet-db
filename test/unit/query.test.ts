@@ -363,6 +363,38 @@ test("exists stops at the first matching record", () => {
   assert.equal(visited, 3);
 });
 
+test("limited unordered exec stops after matching rows, not visited rows", () => {
+  const entries: Array<readonly [Key, Row]> = [
+    ["z", { id: "z", status: "paid", amount: 1 }],
+    ["b", { id: "b", status: "open", amount: 5 }],
+    ["c", { id: "c", status: "paid", amount: 6 }],
+    ["a", { id: "a", status: "open", amount: 4 }],
+    ["d", { id: "d", status: "open", amount: 2 }],
+  ];
+  let visited = 0;
+  const query = new QueryImpl<Row>(function* () {
+    for (const entry of entries) {
+      visited += 1;
+      yield entry;
+    }
+  }).where({ status: "open" });
+
+  assert.deepEqual(keys(query.limit(1).exec()), ["b"]);
+  assert.equal(visited, 2);
+  visited = 0;
+  assert.deepEqual(keys(query.limit(2).exec()), ["b", "a"]);
+  assert.equal(visited, 4);
+  visited = 0;
+  assert.deepEqual(keys(query.range("amount", { lt: 5 }).limit(1).exec()), ["a"]);
+  assert.equal(visited, 4);
+  visited = 0;
+  assert.deepEqual(keys(query.where({ status: "missing" }).limit(1).exec()), []);
+  assert.equal(visited, 5);
+  visited = 0;
+  assert.deepEqual(keys(query.orderBy("amount", "asc").limit(1).exec()), ["d"]);
+  assert.equal(visited, 5);
+});
+
 test("zero-limit count and exists check lifetime without opening their source", () => {
   let closed = false;
   const query = new QueryImpl<Row>(
