@@ -1,3 +1,4 @@
+import { runTransactionQueryContract } from "../../test/scenario/transaction-query.js";
 import type {
   OfflineAlreadyExistsError,
   OfflineBusyError,
@@ -353,6 +354,7 @@ export type FaultPutBoundary =
 
 export interface OfflineTestApi {
   probe(): Promise<OfflineSupport>;
+  transactionQueryContract(handle: number): Promise<OfflineCallResult<number>>;
   create(options: {
     readonly name: string;
     readonly collections?: readonly string[];
@@ -2284,6 +2286,10 @@ export function install(
 
     version(handle) {
       return capture(() => getDb(handle).version);
+    },
+
+    transactionQueryContract(handle) {
+      return capture(() => runTransactionQueryContract(getDb(handle)));
     },
 
     batch(handle, operations) {

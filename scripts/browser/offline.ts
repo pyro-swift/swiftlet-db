@@ -2943,6 +2943,20 @@ async function main(): Promise<void> {
         expectNull(await call(page, "close", reopened.handle));
       });
 
+      await check("transaction query lifecycle contract in offline database", async () => {
+        const { handle } = expectCreated(
+          await call(page, "create", {
+            name: "transaction-query-contract",
+            collections: ["rows"],
+          }),
+        );
+        try {
+          assert.equal(expectNumberValue(await callArgs(page, "transactionQueryContract", [handle])), 113);
+        } finally {
+          expectNull(await call(page, "close", handle));
+        }
+      });
+
       await check("range queries read committed and staged rows", async () => {
         const created = expectCreated(
           await call(page, "create", {

@@ -1,6 +1,7 @@
 import { applyPatch, rowsEqual } from "../internal.js";
 import { QueryImpl } from "../query.js";
-import type { CollectionRecord, Key, Query, Range, Row, Scalar } from "../types.js";
+import { TransactionQuery } from "../transaction-query.js";
+import type { CollectionRecord, Key, Query, Range, Row } from "../types.js";
 import {
   copyRecord,
   duplicateKeyError,
@@ -414,77 +415,5 @@ class TransactionCollectionImpl<T extends CollectionRecord<T>>
     bounds: Range<Exclude<T[K], undefined>>,
   ): Query<T> {
     return this.#transaction.query<T>(this.#name, {}).range(field, bounds);
-  }
-}
-
-class TransactionQuery<T extends CollectionRecord<T>> implements Query<T> {
-  readonly #transaction: OfflineTransactionImpl;
-  readonly #query: Query<T>;
-
-  constructor(transaction: OfflineTransactionImpl, query: Query<T>) {
-    this.#transaction = transaction;
-    this.#query = query;
-  }
-
-  where(conditions: Partial<T>): Query<T> {
-    return this.#guard(
-      () => new TransactionQuery(this.#transaction, this.#query.where(conditions)),
-    );
-  }
-
-  range<K extends keyof T>(
-    field: K,
-    bounds: Range<Exclude<T[K], undefined>>,
-  ): Query<T> {
-    return this.#guard(
-      () => new TransactionQuery(this.#transaction, this.#query.range(field, bounds)),
-    );
-  }
-
-  orderBy(field: keyof T, direction: "asc" | "desc"): Query<T> {
-    return this.#guard(
-      () => new TransactionQuery(
-        this.#transaction,
-        this.#query.orderBy(field, direction),
-      ),
-    );
-  }
-
-  limit(n: number): Query<T> {
-    return this.#guard(
-      () => new TransactionQuery(this.#transaction, this.#query.limit(n)),
-    );
-  }
-
-  after(value: Scalar | undefined, key: Key): Query<T> {
-    return this.#guard(() => new TransactionQuery(this.#transaction, this.#query.after(value, key)));
-  }
-
-  exec(): T[] {
-    return this.#guard(() => this.#query.exec());
-  }
-
-  count(): number {
-    return this.#guard(() => this.#query.count());
-  }
-
-  exists(): boolean {
-    return this.#guard(() => this.#query.exists());
-  }
-
-  subscribe(): () => void {
-    return this.#guard(() => {
-      throw new Error("Cannot subscribe to a query created inside db.batch");
-    });
-  }
-
-  #guard<R>(fn: () => R): R {
-    try {
-      this.#transaction.assertUsable();
-      return fn();
-    } catch (error) {
-      this.#transaction.recordFailure(error);
-      throw error;
-    }
   }
 }
