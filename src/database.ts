@@ -414,11 +414,10 @@ export class DatabaseImpl implements Database, QuerySubscriptionHost {
 
   #publishCommit(changes: CommitChanges): void {
     if (this.#commitListeners.size === 0) return;
-    const event = snapshotCommit(this.#version, changes);
     for (const record of [...this.#commitListeners]) {
       if (!record.active) continue;
       try {
-        const returned: unknown = record.listener(event);
+        const returned: unknown = record.listener(snapshotCommit(this.#version, changes));
         if (isThenable(returned)) consumeThenable(returned, () => {});
       } catch {
         // A listener failure never affects the commit or other listeners.
