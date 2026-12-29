@@ -3,25 +3,20 @@
   <img alt="swiftletDB" src="docs/assets/logo-light.svg" width="210" height="44" />
 </picture>
 
-An in-memory database for JavaScript (~7.5 KiB gzipped).
+An in-memory database for JavaScript.
 
 Zero dependencies. Live queries, atomic batches, optional IndexedDB persistence.
 
-[API](docs/api.md) · [Offline](docs/offline.md) · [Benchmarks](bench/COMPARE.md) · [MIT](LICENSE)
+[API](docs/api.md) | [Offline](docs/offline.md) | [Benchmarks](bench/COMPARE.md) | [MIT](LICENSE)
 
 ## Get started
 
-Build from source (npm release pending):
-
 ```sh
-git clone https://github.com/pyro-swift/swiftlet-db.git
-cd swiftletDB
-npm ci && npm pack
-# In your app: npm install /path/to/swiftletDB/swiftletdb-1.1.0.tgz
+npm install swiftlet-db
 ```
 
 ```ts
-import { createDb } from "swiftletdb";
+import { createDb } from "swiftlet-db";
 
 const db = createDb();
 const players = db.createCollection<{ id: string; score: number }>("players");
@@ -34,14 +29,14 @@ players.update("ada", { score: 300 });
 
 ## Performance
 
-**0.016 ms** median incumbent-row update in a live top-50 query, 100,000 rows (historical 1.1.0 core, Apple M5 Max). [Benchmark details](bench/COMPARE.md).
+At 100,000 rows, updating a current top-50 row took 0.010 ms p50 and 0.032 ms p99. Retained heap: 11.4 MiB. Core gzip: 7,654 bytes. [v1.2.1 results, Node 22 on Apple M5 Max](bench/COMPARE.md). A hand-written sorted Map was faster on this workload.
 
 ## Need persistence?
 
-Use [`swiftletdb/offline`](docs/offline.md) for IndexedDB, single-writer access and checksummed backups.
+Use [`swiftlet-db/offline`](docs/offline.md) for IndexedDB, single-writer access and checksummed backups.
 
 Works in browsers, Office.js add-ins and Node.js 20+. Uses flat records; no SQL or server sync.
 
-[React](docs/react.md) · [Migration](MIGRATION.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+[React](docs/react.md) | [Migration](MIGRATION.md) | [Changelog](CHANGELOG.md) | [Contributing](CONTRIBUTING.md)
 
 Based on [the upstream project](https://github.com/ee-/bananaDB).

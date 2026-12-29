@@ -103,7 +103,7 @@ The same seeds run inside `npm run test:offline`, `npm run test:chrome:required`
 
 ## Release boundary
 
-The local package is `swiftletdb`; no new registry release exists yet. Do not publish the fork or change registry ownership without a separate release decision.
+The published npm package is `swiftlet-db`. Publishing a new release is a separate maintainer decision.
 
 Run `npm run release:check` locally to validate the candidate. If `src/offline/` changed, also run `npm run test:chrome:required`. `npm pack` creates a local consumer tarball; it does not publish anything.
 

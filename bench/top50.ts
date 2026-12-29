@@ -358,6 +358,8 @@ const markdown: string[] = [
   "",
   `Generated ${summary.generatedAt} by \`npm run bench:top50\`.`,
   "",
+  "For the published library comparison, see [COMPARE.md](COMPARE.md). This separate gate includes a validation model and uses a different update trace.",
+  "",
   "## Environment",
   "",
   "| Field | Value |",

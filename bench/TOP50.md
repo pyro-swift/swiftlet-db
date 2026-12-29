@@ -1,5 +1,11 @@
 # Incremental ordered top-K report (ticket #15)
 
+At 100,000 rows, updating a current top-50 row took 0.010 ms p50 and 0.032 ms p99. Retained heap: 11.4 MiB. Core gzip: 7,654 bytes. [v1.2.1 comparison data](results/compare.json).
+
+## Archived gate run
+
+This separate gate includes a validation model and uses a different runtime and update trace. Its heap and latency are not the published comparison figures.
+
 Generated 2026-12-04T16:05:24.129Z by `npm run bench:top50`.
 
 ## Environment
@@ -99,7 +105,7 @@ Unordered limit early-stop cost reference: p50 0.0005 ms, p99 0.0016 ms over 100
 | Heap after subscription | 39.9 MiB |
 | Subscription/index delta | 6.3 MiB |
 | Core gzip | 5531 B of 10240 B (within budget) |
-| Optional koi-offline gzip | 12841 B |
+| Optional offline entry gzip | 12841 B |
 | Optional lokijs gzip | 20806 B |
 
 Heap figures include the independent array model used for validation, so they are not a pure production-memory measurement. Core includes the top-K path; the offline entry is reported separately.

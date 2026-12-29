@@ -6,9 +6,7 @@ read v1 for upgrade, write only v2, and refuse newer formats.
 
 ## Project rename
 
-The source package is now `swiftletdb` (local tarball; not a separate npm release).
-After installing that tarball, update imports from the legacy `@ee-/bananadb` or
-`koidb` package to `swiftletdb`, and their `/offline` imports to `swiftletdb/offline`.
+Install `swiftlet-db` from npm. Change imports from `swiftletdb`, `@ee-/bananadb`, or `koidb` to `swiftlet-db`; use `swiftlet-db/offline` for the offline entry.
 Existing offline databases keep their IndexedDB names, writer locks, and
 recovery database names. Existing `koidb-backup` files remain readable. These legacy identifiers are
 part of the storage protocol, not branding; changing them would break discovery
@@ -37,7 +35,7 @@ numeric and string key separation, boundary copies, and validation. 1.0.0 adds:
 | `db.batch(fn)` | Groups writes across collections into one commit; a throw aborts all writes. The callback must be synchronous. |
 | `query.range(field, bounds)` | Typed `gt`/`gte`/`lt`/`lte` predicates with the v0.1 scalar ordering. |
 | `query.subscribe(listener, onError?)` | Initial ordered snapshot, then at most one delivery per relevant commit. |
-| `swiftletdb/offline` | Optional IndexedDB-backed single-writer database. |
+| `swiftlet-db/offline` | Optional IndexedDB-backed single-writer database. |
 
 Direct writes stay synchronous. Inside `db.batch`, direct collection writes,
 nested batches, `createCollection`, subscriptions, and thenable callback results
@@ -98,7 +96,7 @@ import {
   openOfflineDb,
   readMigrationRecovery,
   restoreBackup,
-} from "swiftletdb/offline";
+} from "swiftlet-db/offline";
 
 try {
   const db = await openOfflineDb({ name: "orders" });
@@ -170,7 +168,7 @@ or notifies subscribers.
 
 ## Frozen API and error codes
 
-Current offline format constants exported from `swiftletdb/offline`:
+Current offline format constants exported from `swiftlet-db/offline`:
 
 - `FORMAT_VERSION` (`2`)
 - `LEGACY_FORMAT_VERSION` (`1`)

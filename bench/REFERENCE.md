@@ -1,5 +1,7 @@
 # Release benchmark reference
 
+Historical run. Identifiers below match the original results. For current comparison figures see [COMPARE.md](COMPARE.md).
+
 Pre-registered before any five-round baseline is measured.
 
 ## Host
