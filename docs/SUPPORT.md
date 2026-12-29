@@ -20,6 +20,8 @@ and is supported only in the environments below.
 | Node file persistence | Not provided | The offline entry is browser-only; a Node context reports `capability`. | `src/offline`, `npm run test:pack` |
 | Server sync, multi-device replication, online multi-writer | Not provided | Out of scope for 1.0. | `ROADMAP.md` |
 
+Offline mode supports desktop Chromium windows only. Web Workers and MV3 service workers cannot request persistent storage with the window-only [persist() API](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist). Office on Mac (WKWebView) is unsupported for offline use. See [worker and Office recipes](https://github.com/pyro-swift/swiftlet-db/blob/main/docs/recipes.md).
+
 A secure context is required for offline mode: HTTPS, or a loopback origin such
 as `http://127.0.0.1` during development. `probeOfflineSupport()` reports
 IndexedDB, Web Locks, the Persistent Storage API, persistent status, strict
