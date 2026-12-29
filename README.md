@@ -7,6 +7,8 @@ An in-memory database for JavaScript (~7.5 KiB gzipped).
 
 Zero dependencies. Live queries, atomic batches, optional IndexedDB persistence.
 
+[Download the live leaderboard](https://github.com/pyro-swift/swiftlet-db/raw/refs/heads/main/demo/leaderboard.html) (open the HTML file in your browser).
+
 [API](docs/api.md) · [Offline](docs/offline.md) · [Benchmarks](bench/COMPARE.md) · [MIT](LICENSE)
 
 ## Get started
