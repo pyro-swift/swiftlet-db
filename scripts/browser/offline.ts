@@ -4392,7 +4392,31 @@ async function main(): Promise<void> {
           expectOk(await callArgs(page, "readRetained", [retained, "o1"])),
           { id: "o1", status: "open" },
         );
+        const retainedQuery = expectNumberValue(
+          await callArgs(page, "retainQuery", [retained]),
+        );
+        const zeroQuery = expectNumberValue(
+          await callArgs(page, "retainQuery", [retained, 0]),
+        );
+        for (const [query, rows, count, exists] of [
+          [retainedQuery, [{ id: "o1", status: "open" }], 1, true],
+          [zeroQuery, [], 0, false],
+        ] as const) {
+          assert.deepEqual(expectOk(await callArgs(page, "readRetainedQuery", [query, "exec"])), rows);
+          assert.equal(expectOk(await callArgs(page, "readRetainedQuery", [query, "count"])), count);
+          assert.equal(expectOk(await callArgs(page, "readRetainedQuery", [query, "exists"])), exists);
+          expectNull(await callArgs(page, "readRetainedQuery", [query, "subscribe"]));
+        }
+
         expectNull(await call(page, "close", handle));
+        for (const query of [retainedQuery, zeroQuery]) {
+          for (const operation of ["exec", "count", "exists", "subscribe"] as const) {
+            const result = await callArgs(page, "readRetainedQuery", [query, operation]);
+            expectRejected(result);
+            assert.ok(isRecord(result));
+            assert.equal(result.message, "Database is closed");
+          }
+        }
 
         expectRejected(await callArgs(page, "readRetained", [retained, "o1"]));
         expectRejected(

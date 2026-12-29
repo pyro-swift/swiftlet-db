@@ -363,6 +363,25 @@ test("exists stops at the first matching record", () => {
   assert.equal(visited, 3);
 });
 
+test("zero-limit count and exists check lifetime without opening their source", () => {
+  let closed = false;
+  const query = new QueryImpl<Row>(
+    () => { throw new Error("source must not be accessed"); },
+    {
+      assertReadable() {
+        if (closed) throw new Error("Database is closed");
+      },
+      subscribe() { throw new Error("not used"); },
+    },
+  ).limit(0);
+
+  assert.equal(query.count(), 0);
+  assert.equal(query.exists(), false);
+  closed = true;
+  assert.throws(() => query.count(), /Database is closed/);
+  assert.throws(() => query.exists(), /Database is closed/);
+});
+
 test("count and exists do not copy matched rows, while exec does", () => {
   // A Proxy observes whether the query reads row properties; a plain object would not reveal copies.
   let ownKeysCalls = 0;

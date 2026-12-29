@@ -247,14 +247,18 @@ class OfflineDatabaseImpl implements OfflineDatabase, QuerySubscriptionHost {
     this.#lock = lock;
   }
 
+  assertReadable(): void {
+    if (this.#closing !== undefined) {
+      throw new Error("Database is closed");
+    }
+  }
+
   subscribe(
     evaluate: () => Row[],
     listener: (rows: Row[]) => void,
     onError?: (error: unknown) => void,
   ): () => void {
-    if (this.#closing !== undefined) {
-      throw new Error("Database is closed");
-    }
+    this.assertReadable();
     if (this.#batchActive) {
       const error = new Error("Subscriptions are not allowed inside db.batch");
       this.#activeTransaction?.recordFailure(error);
@@ -264,21 +268,15 @@ class OfflineDatabaseImpl implements OfflineDatabase, QuerySubscriptionHost {
   }
 
   get version(): number {
-    if (this.#closing !== undefined) {
-      throw new Error("Database is closed");
-    }
+    this.assertReadable();
     return this.#version;
   }
 
   collection<T extends CollectionRecord<T>>(name: string): OfflineCollection<T> {
-    if (this.#closing !== undefined) {
-      throw new Error("Database is closed");
-    }
+    this.assertReadable();
     this.#assertCollection(name);
     return new OfflineCollectionImpl<T>(() => {
-      if (this.#closing !== undefined) {
-        throw new Error("Database is closed");
-      }
+      this.assertReadable();
       const state = this.#state.get(name);
       if (state === undefined) {
         throw new Error(`Collection "${name}" does not exist`);
