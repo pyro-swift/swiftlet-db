@@ -6,14 +6,14 @@ export function createNativeMapAdapter(): CompareAdapter {
 
   // Copies on write and on delivery, like the other stores here.
   function computeTop(): TopEntry[] {
-    const pending: TopEntry[] = [];
+    const pending: BenchRow[] = [];
     for (const row of map.values()) {
       if (row.status === "pending") {
-        pending.push({ id: row.id, amount: row.amount });
+        pending.push(row);
       }
     }
     pending.sort(compareEntries);
-    return pending.slice(0, LIMIT);
+    return pending.slice(0, LIMIT).map(({ id, amount }) => ({ id, amount }));
   }
 
   return {

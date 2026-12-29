@@ -5,7 +5,7 @@ function firstAtOrAfter(entries: readonly TopEntry[], target: TopEntry): number 
   let high = entries.length;
   while (low < high) {
     const mid = (low + high) >>> 1;
-    if (compareEntries(entries[mid]!, target) < 0) low = mid + 1;
+    if (compareEntries(entries[mid]!, target) > 0) low = mid + 1;
     else high = mid;
   }
   return low;
@@ -21,7 +21,7 @@ export function createNativeMapSortedAdapter(): CompareAdapter {
     const count = Math.min(LIMIT, sorted.length);
     const out: TopEntry[] = new Array(count);
     for (let i = 0; i < count; i += 1) {
-      const entry = sorted[i]!;
+      const entry = sorted[sorted.length - 1 - i]!;
       out[i] = { id: entry.id, amount: entry.amount };
     }
     return out;
@@ -39,24 +39,27 @@ export function createNativeMapSortedAdapter(): CompareAdapter {
     setup(rows, onDelivery) {
       deliver = onDelivery;
       for (const row of rows) {
-        map.set(row.id, { ...row });
-        if (row.status === "pending") sorted.push({ id: row.id, amount: row.amount });
+        const copy = { ...row };
+        map.set(row.id, copy);
+        if (row.status === "pending") sorted.push(copy);
       }
-      sorted.sort(compareEntries);
+      // Keep incumbents at the tail so updating the leaders does not shift every row.
+      sorted.sort((a, b) => compareEntries(b, a));
       deliver(readTop());
     },
     update(id, amount) {
       const prev = map.get(id);
       if (prev === undefined) throw new Error(`Map update missed ${id}`);
-      map.set(id, { ...prev, amount });
+      const next = { ...prev, amount };
+      map.set(id, next);
       if (prev.status !== "pending") return;
-      const index = firstAtOrAfter(sorted, { id, amount: prev.amount });
+      const index = firstAtOrAfter(sorted, prev);
       const entry = sorted[index];
       if (entry === undefined || entry.id !== id) {
         throw new Error(`Map+sorted index missed ${id}`);
       }
       sorted.splice(index, 1);
-      insertSorted({ id, amount });
+      insertSorted(next);
       deliver!(readTop());
     },
   };
