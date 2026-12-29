@@ -122,6 +122,6 @@ class LokiStore implements BenchStore {
 
 export const IMPLEMENTATIONS: readonly BenchImplementation[] = [
   { name: "native", create: () => new NativeStore() },
-  { name: "koi", create: () => new KoiStore() },
+  { name: "swiftletdb", create: () => new KoiStore() },
   { name: "lokijs", create: () => new LokiStore() },
 ];

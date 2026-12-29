@@ -60,6 +60,7 @@ export async function measureCompareSizes(): Promise<Record<string, CompareSize>
   return {
     swiftletdb: { adapter: "swiftletdb", minifiedBytes: swiftlet.minifiedBytes, gzipBytes: swiftlet.gzipBytes },
     "native-map": { adapter: "native-map", minifiedBytes: 0, gzipBytes: 0 },
+    "native-map-sorted": { adapter: "native-map-sorted", minifiedBytes: 0, gzipBytes: 0 },
     tinybase: { adapter: "tinybase", minifiedBytes: tinybase.minifiedBytes, gzipBytes: tinybase.gzipBytes },
     lokijs: { adapter: "lokijs", minifiedBytes: lokijs.minifiedBytes, gzipBytes: lokijs.gzipBytes },
     rxdb: { adapter: "rxdb", minifiedBytes: rxdb.minifiedBytes, gzipBytes: rxdb.gzipBytes },
