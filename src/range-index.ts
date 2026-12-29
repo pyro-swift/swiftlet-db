@@ -89,6 +89,10 @@ export class RangeIndex {
     this.#field = field;
   }
 
+  inspect() {
+    return { built: this.#built, entries: this.#keys.length };
+  }
+
   ensureBuilt(rows: RowMap): void {
     if (this.#built) return;
     this.#build(rows);

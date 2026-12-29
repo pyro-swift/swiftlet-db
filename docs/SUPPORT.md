@@ -2,15 +2,12 @@
 
 ## Release owner
 
-The source fork is maintained by [PyroSwift Studio](https://github.com/PyroSwift-Studio).
-The `swiftletdb` package is available as a local tarball; it has no separate npm
-release. The evidence below describes the inherited release and
-its tested matrix. See [`SECURITY.md`](../SECURITY.md) for private reporting.
+[pyro-swift](https://github.com/pyro-swift) maintains [swiftlet-db on npm](https://www.npmjs.com/package/swiftlet-db). See [SECURITY.md](../SECURITY.md) for private reporting.
 
 ## Support matrix
 
 swiftletDB has two modes. The in-memory core is synchronous and dependency-free.
-The optional `swiftletdb/offline` entry is a durable single-writer browser database
+The optional `swiftlet-db/offline` entry is a durable single-writer browser database
 and is supported only in the environments below.
 
 | Surface | Status | Tested environment | Evidence |
@@ -75,10 +72,10 @@ with `permission` or `capability` and do not create a database.
   removes it only after the v2 snapshot verifies. A quota failure or interruption
   leaves the v1 database intact and a restorable copy; `readMigrationRecovery`
   and `restoreBackup` are the documented recovery path.
-- **The ordered top-50 gate passes.** Five quiet rounds over 100,000 orders
-  recorded per-round p99 **0.0646–0.0927 ms** and pooled p99 **0.0781 ms**
-  against the <16 ms gate and the 1 ms stretch, at a median **51,566
-  updates/s**. See `bench/TOP50.md` and `bench/results/top50.json`.
+
+## Performance reference
+
+In release v1.2.1 (not the current development branch), updating a current top-50 row out of 100,000 took 0.010 ms p50 and 0.032 ms p99. Retained heap: 11.4 MiB. Core gzip: 7,654 bytes. [v1.2.1 comparison data](../bench/results/compare.json).
 
 ## Error handling guide
 

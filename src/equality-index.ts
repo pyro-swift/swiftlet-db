@@ -285,6 +285,10 @@ export class EqualityIndexSet {
     equalityIndexStats.builds += 1;
   }
 
+  inspect(): string[][] {
+    return this.#indexes.map(index => [...index.fields]);
+  }
+
   select(conditions: readonly (readonly [string, Scalar])[]): readonly Key[] | undefined {
     const order = this.#order;
     if (order === undefined) return undefined;

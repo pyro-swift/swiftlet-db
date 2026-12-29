@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -12,7 +12,7 @@ const scratchDir = join(root, "bench/.tmp-compare");
 const resultsDir = join(root, "bench/results");
 const roundsRequested = Number(process.env.SWIFTLETDB_COMPARE_ROUNDS ?? "5");
 
-const ADAPTERS = ["swiftletdb", "native-map", "tinybase", "lokijs", "rxdb"] as const;
+const ADAPTERS = ["swiftletdb", "native-map", "native-map-sorted", "tinybase", "lokijs", "rxdb"] as const;
 
 interface RoundReport {
   readonly adapter: string;
@@ -152,6 +152,7 @@ const generatedAt = new Date().toISOString();
 
 const jsonPayload = {
   generatedAt,
+  revision: execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
   rows: ROWS,
   limit: LIMIT,
   warmup: WARMUP,
@@ -212,11 +213,14 @@ ${rowsMd}
 ## Adapter notes
 
 - **swiftletDB**: built ESM entry (\`dist/index.js\`), bulk loaded in \`db.batch\`, subscribed via \`where({ status: "pending" }).orderBy("amount", "desc").limit(50).subscribe()\`.
-- **Plain \`Map\` + sort**: zero-dependency baseline storing rows in a \`Map\` and running \`filter + sort + slice(0, 50)\` on each update.
+- **Plain \`Map\` + sort**: copies rows on insert and delivery, stores them in a \`Map\` and runs \`filter + sort + slice(0, 50)\` on each update.
+- **Map + sorted array**: copies rows on insert and delivery and maintains the sorted pending rows with binary search and array splices. The size column excludes application code for both Map adapters.
 - **TinyBase**: \`createStore()\` loaded in \`store.transaction()\`, \`createQueries(store)\` with \`where("status", "pending")\`, subscribed via \`addResultTableListener\` reading \`getResultSortedRowIds("top50", "amount", true, 0, 50)\`.
 - **LokiJS**: \`addCollection\` with \`indices: ["id", "amount"]\`, \`clone: false\`, \`disableMeta: true\`, plus persistent \`DynamicView\` (\`applyFind\` + \`applySortCriteria([["amount", true], ["id", false]])\`).
 - **RxDB**: \`getRxStorageMemory()\` with compound index \`["status", "amount", "id"]\`, \`bulkInsert\` in 5,000-row chunks, subscribed via \`collection.find(...).$\` Observable. RxDB is asynchronous and includes JSON schema validation and replication primitives that swiftletDB does not offer.
 - **Dexie** is omitted because it targets IndexedDB persistence rather than synchronous in-memory queries.
+
+Each update changes a current top-50 row. Latency ends at subscriber delivery. Retained heap is the process heap increase after setup and forced GC, excluding the prebuilt input and reference model.
 
 Every adapter runs in its own fresh Node process with \`--expose-gc\`. Outside the timed interval, delivered top-50 snapshots are verified against an independent reference model. Bundle sizes are measured with \`esbuild --bundle --minify --format=esm --platform=browser --target=es2022\` and \`gzip -9\`.
 

@@ -336,6 +336,32 @@ test("insert rejects records whose values change after validation", () => {
   assert.deepEqual(rows.where({}).exec(), []);
 });
 
+test("insert rejects symbol keys introduced during copying", () => {
+  const rows = createDb().createCollection<Row>("rows");
+  rows.insert({ id: "kept", status: "open" });
+  const deliveries: Row[][] = [];
+  const stop = rows.where({}).subscribe((result) => deliveries.push(result));
+  const extra = Symbol("extra");
+  const nested = { leaked: true };
+  const target = { id: "shifty", [extra]: nested };
+  let calls = 0;
+  const record = new Proxy(target, {
+    ownKeys() {
+      return ++calls === 1 ? ["id"] : ["id", extra];
+    },
+  });
+
+  assert.throws(
+    () => rows.insert(record as unknown as Row),
+    /Record must not contain symbol keys/,
+  );
+  nested.leaked = false;
+  assert.equal(rows.get("shifty"), undefined);
+  assert.deepEqual(rows.where({}).exec(), [{ id: "kept", status: "open" }]);
+  assert.deepEqual(deliveries, [[{ id: "kept", status: "open" }]]);
+  stop();
+});
+
 test("ignores enumerable members added to Object.prototype", (t) => {
   const prototype = Object.prototype as unknown as Record<string, unknown>;
   const objectKey = "__tinyDbPollutedObject";

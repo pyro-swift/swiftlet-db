@@ -1,3 +1,4 @@
+import { writeSnapshot } from "./snapshot.js";
 import { CollectionImpl } from "./collection.js";
 import {
   EqualityIndexSet,
@@ -25,8 +26,11 @@ import type {
   CollectionRecord,
   CommitEvent,
   Database,
+  DatabaseInspection,
+  SubscriptionInspection,
   Key,
   Row,
+  Snapshot,
   Transaction,
   TransactionCollection,
 } from "./types.js";
@@ -65,7 +69,7 @@ function snapshotCommit(version: number, changes: CommitChanges): CommitEvent {
 }
 
 export class DatabaseImpl implements Database, QuerySubscriptionHost {
-  #collections = new Map<string, RowMap>();
+  readonly #collections: Map<string, RowMap>;
   #rangeIndexes = new Map<string, Map<string, RangeIndex>>();
   #equalityIndexes = new Map<string, EqualityIndexSet>();
   readonly #commitListeners = new Set<CommitListener>();
@@ -78,6 +82,19 @@ export class DatabaseImpl implements Database, QuerySubscriptionHost {
   readonly #subscriptions = new SubscriptionStore();
   readonly supportsIncrementalTopK = true;
 
+  constructor(collections = new Map<string, RowMap>()) {
+    this.#collections = collections;
+  }
+
+  snapshot(): Snapshot {
+    return writeSnapshot(this.#collections);
+  }
+
+  collection<T extends CollectionRecord<T>>(name: string): Collection<T> {
+    this.assertCollection(name);
+    return new CollectionImpl<T>(this, name);
+  }
+
   get version(): number {
     return this.#version;
   }
@@ -87,6 +104,7 @@ export class DatabaseImpl implements Database, QuerySubscriptionHost {
     listener: (rows: Row[]) => void,
     onError?: (error: unknown) => void,
     incremental?: IncrementalSubscription,
+    inspect?: () => SubscriptionInspection,
   ): () => void {
     if (this.#batchActive) {
       const error = new Error("Subscriptions are not allowed inside db.batch");
@@ -94,7 +112,7 @@ export class DatabaseImpl implements Database, QuerySubscriptionHost {
       throw error;
     }
     return this.#notify(() =>
-      this.#subscriptions.subscribe(evaluate, listener, onError, incremental),
+      this.#subscriptions.subscribe(evaluate, listener, onError, incremental, inspect),
     );
   }
 
@@ -126,6 +144,25 @@ export class DatabaseImpl implements Database, QuerySubscriptionHost {
     }
     this.#collections.set(name, new Map());
     return new CollectionImpl<T>(this, name);
+  }
+
+  inspect(): DatabaseInspection {
+    const rangeIndexes = [];
+    for (const [collection, fields] of this.#rangeIndexes) {
+      for (const [field, index] of fields) {
+        rangeIndexes.push({ collection, field, ...index.inspect() });
+      }
+    }
+    const equalityIndexes = [];
+    for (const [collection, indexes] of this.#equalityIndexes) {
+      for (const fields of indexes.inspect()) equalityIndexes.push({ collection, fields });
+    }
+    return {
+      collections: Array.from(this.#collections, ([name, rows]) => ({ name, rows: rows.size })),
+      rangeIndexes,
+      equalityIndexes,
+      subscriptions: this.#subscriptions.inspect(),
+    };
   }
 
   createIndex(name: string, fields: readonly string[]): void {

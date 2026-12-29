@@ -294,9 +294,9 @@ const retainedDeltaMedian =
     : null;
 
 const sizes = await measureSizes();
-const core = sizes.find((entry) => entry.implementation === "koi");
+const core = sizes.find((entry) => entry.implementation === "swiftletdb");
 if (core === undefined) throw new Error("core swiftletdb size missing");
-const optional = sizes.filter((entry) => entry.implementation !== "koi");
+const optional = sizes.filter((entry) => entry.implementation !== "swiftletdb");
 const coreBudgetBytes = 10_240;
 const gateTargetMs = 16;
 const gateWithinTarget = gate.aggregateP99Ms < gateTargetMs && gate.maxP99Ms < gateTargetMs;
@@ -357,6 +357,8 @@ const markdown: string[] = [
   "# Incremental ordered top-K report (ticket #15)",
   "",
   `Generated ${summary.generatedAt} by \`npm run bench:top50\`.`,
+  "",
+  "For the published library comparison, see [COMPARE.md](COMPARE.md). This separate gate includes a validation model and uses a different update trace.",
   "",
   "## Environment",
   "",

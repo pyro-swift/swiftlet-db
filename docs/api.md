@@ -1,6 +1,6 @@
 # In-Memory API Reference
 
-This document specifies the synchronous in-memory API exported from `swiftletdb`.
+This document specifies the synchronous in-memory API exported from `swiftlet-db`.
 
 ## Database lifecycle
 
@@ -9,6 +9,26 @@ This document specifies the synchronous in-memory API exported from `swiftletdb`
 | `createDb(): Database` | Creates an independent database. Collection names are unique within one database; separate databases are isolated. |
 | `db.version` | Monotonic count of data-changing commits. No-op writes and aborted batches do not increment it. |
 | `db.createCollection<T>(name)` | Creates a named collection. `name` must be a non-empty string. A duplicate name in the same database throws. |
+
+## Save and restore
+
+```ts
+import { createDb, restoreSnapshot } from "swiftlet-db";
+
+const db = createDb();
+db.createCollection<{ id: number; title: string }>("tasks").insert({ id: 1, title: "Ship" });
+const json = JSON.stringify(db.snapshot());
+const restored = restoreSnapshot(JSON.parse(json));
+const tasks = restored.collection<{ id: number; title: string }>("tasks");
+tasks.get(1); // { id: 1, title: "Ship" }
+```
+
+`db.snapshot()` returns detached data suitable for JSON, structured clone or a
+worker message. It includes all committed collections and rows, not indexes or
+subscriptions. `restoreSnapshot(input: unknown)` validates the entire snapshot
+before returning a fresh database; it never overwrites an existing one.
+`db.collection<T>(name)` opens an existing collection without creating it.
+For durable IndexedDB storage, use the separate [offline API](offline.md).
 
 ## Records, keys, and boundary copies
 
@@ -105,3 +125,20 @@ Subscriptions whose query has both `orderBy` and `limit` use an incremental orde
 - Deletes backfill from the index, batch cancellations produce no commit, and multiple subscribers share the index while keeping independent caches.
 - Full re-execution remains the correctness reference and the fallback for every unsupported shape: no `orderBy`, no `limit`, a disabled range index, a row without the sort field, transaction-created queries, and offline queries. This optimization adds no public API.
 - Reproducible via `npm run bench:top50`; see [TOP50.md](../bench/TOP50.md).
+
+## Inspecting a live query
+
+Call `db.inspect()` on an in-memory database when a subscription is slower than
+expected. The result contains collection names and row counts, equality-index
+fields, range-index build state and entry counts, and active subscription plans.
+It does not read or return rows, predicate values, or cursor keys.
+
+```js
+const { subscriptions } = db.inspect();
+console.table(subscriptions.map(({ collection, mode, reason }) => ({ collection, mode, reason })));
+```
+
+An incremental top-K plan reports `mode: "incremental"` and `reason: null`. A
+missing sort field switches it to `mode: "full"` with `reason: "missing sort field"`.
+Correcting the data does not revive that subscription: unsubscribe and subscribe
+again. Each report is fresh, does not build indexes, and omits stopped subscriptions.

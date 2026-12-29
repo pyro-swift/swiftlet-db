@@ -664,7 +664,7 @@ export function runBenchSuite(options: BenchSuiteOptions): BenchSuiteResult {
   }
 
   const meta: BenchMeta = {
-    suite: "koidb-v0.1-bench",
+    suite: "swiftletdb-v0.1-bench",
     runtime: options.runtime,
     versions: { ...options.versions, lokijs: LOKIJS_VERSION },
     environment: options.environment ?? {},

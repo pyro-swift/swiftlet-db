@@ -66,12 +66,12 @@ export async function measureSizes(): Promise<SizeInfo[]> {
   const loki = await bundleLoki();
   return [
     {
-      implementation: "koi",
+      implementation: "swiftletdb",
       minifiedBytes: Buffer.byteLength(koi, "utf8"),
       gzipBytes: gzipBytes(koi),
     },
     {
-      implementation: "koi-offline",
+      implementation: "swiftletdb-offline",
       minifiedBytes: Buffer.byteLength(offline, "utf8"),
       gzipBytes: gzipBytes(offline),
     },
