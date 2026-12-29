@@ -137,7 +137,7 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
       }
     }
     return host.subscribe(
-      () => this.exec() as unknown as Row[],
+      () => this.#evaluate(false),
       (rows) => listener(rows as unknown as T[]),
       onError,
       typeof plan === "string" ? undefined : plan,
@@ -207,6 +207,10 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
   }
 
   exec(): T[] {
+    return this.#evaluate(true) as T[];
+  }
+
+  #evaluate(detach: boolean): Row[] {
     const rows: Array<readonly [Key, Row]> = [];
     const indexed = this.#visitMatches((key, row, ordered) => {
       rows.push([key, row]);
@@ -228,8 +232,8 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
     const visible = limit === undefined || limit >= rows.length
       ? rows
       : rows.slice(0, limit);
-    // Source rows were validated on write; restore the public generic at the result boundary.
-    return visible.map(([, row]) => copyRecord(row) as T);
+    // Only public results detach here. Subscriptions detach at delivery.
+    return detach ? visible.map(([, row]) => copyRecord(row)) : visible.map(([, row]) => row);
   }
 
   /** Walk matching rows; true means the index supplied query order. */
