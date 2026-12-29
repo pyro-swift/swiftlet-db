@@ -1,6 +1,6 @@
 # In-Memory API Reference
 
-This document specifies the synchronous in-memory API exported from `swiftletdb`.
+This document specifies the synchronous in-memory API exported from `swiftlet-db`.
 
 ## Database lifecycle
 
@@ -9,6 +9,26 @@ This document specifies the synchronous in-memory API exported from `swiftletdb`
 | `createDb(): Database` | Creates an independent database. Collection names are unique within one database; separate databases are isolated. |
 | `db.version` | Monotonic count of data-changing commits. No-op writes and aborted batches do not increment it. |
 | `db.createCollection<T>(name)` | Creates a named collection. `name` must be a non-empty string. A duplicate name in the same database throws. |
+
+## Save and restore
+
+```ts
+import { createDb, restoreSnapshot } from "swiftlet-db";
+
+const db = createDb();
+db.createCollection<{ id: number; title: string }>("tasks").insert({ id: 1, title: "Ship" });
+const json = JSON.stringify(db.snapshot());
+const restored = restoreSnapshot(JSON.parse(json));
+const tasks = restored.collection<{ id: number; title: string }>("tasks");
+tasks.get(1); // { id: 1, title: "Ship" }
+```
+
+`db.snapshot()` returns detached data suitable for JSON, structured clone or a
+worker message. It includes all committed collections and rows, not indexes or
+subscriptions. `restoreSnapshot(input: unknown)` validates the entire snapshot
+before returning a fresh database; it never overwrites an existing one.
+`db.collection<T>(name)` opens an existing collection without creating it.
+For durable IndexedDB storage, use the separate [offline API](offline.md).
 
 ## Records, keys, and boundary copies
 
