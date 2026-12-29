@@ -7,13 +7,13 @@ import {
   type RowMap,
 } from "./internal.js";
 import { QueryImpl } from "./query.js";
+import { TransactionQuery } from "./transaction-query.js";
 import type {
   CollectionRecord,
   Key,
   Query,
   Range,
   Row,
-  Scalar,
   Transaction,
   TransactionCollection,
 } from "./types.js";
@@ -237,75 +237,6 @@ export class TransactionImpl implements Transaction {
     }
     previous.after = after;
     if (moved) previous.moved = true;
-  }
-}
-
-class TransactionQuery<T extends CollectionRecord<T>> implements Query<T> {
-  readonly #transaction: TransactionImpl;
-  readonly #query: Query<T>;
-
-  constructor(transaction: TransactionImpl, query: Query<T>) {
-    this.#transaction = transaction;
-    this.#query = query;
-  }
-
-  where(conditions: Partial<T>): Query<T> {
-    return this.#guard(
-      () => new TransactionQuery(this.#transaction, this.#query.where(conditions)),
-    );
-  }
-
-  range<K extends keyof T>(field: K, bounds: Range<Exclude<T[K], undefined>>): Query<T> {
-    return this.#guard(
-      () => new TransactionQuery(this.#transaction, this.#query.range(field, bounds)),
-    );
-  }
-
-  orderBy(field: keyof T, direction: "asc" | "desc"): Query<T> {
-    return this.#guard(
-      () => new TransactionQuery(
-        this.#transaction,
-        this.#query.orderBy(field, direction),
-      ),
-    );
-  }
-
-  limit(n: number): Query<T> {
-    return this.#guard(
-      () => new TransactionQuery(this.#transaction, this.#query.limit(n)),
-    );
-  }
-
-  after(value: Scalar | undefined, key: Key): Query<T> {
-    return this.#guard(() => new TransactionQuery(this.#transaction, this.#query.after(value, key)));
-  }
-
-  exec(): T[] {
-    return this.#guard(() => this.#query.exec());
-  }
-
-  count(): number {
-    return this.#guard(() => this.#query.count());
-  }
-
-  exists(): boolean {
-    return this.#guard(() => this.#query.exists());
-  }
-
-  subscribe(): () => void {
-    return this.#guard(() => {
-      throw new Error("Cannot subscribe to a query created inside db.batch");
-    });
-  }
-
-  #guard<R>(fn: () => R): R {
-    try {
-      this.#transaction.assertUsable();
-      return fn();
-    } catch (error) {
-      this.#transaction.recordFailure(error);
-      throw error;
-    }
   }
 }
 
