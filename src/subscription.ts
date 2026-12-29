@@ -1,6 +1,6 @@
 import { rowsEqual, type CommitChanges } from "./internal.js";
 import { consumeThenable, isThenable } from "./thenable.js";
-import type { Row } from "./types.js";
+import type { Row, SubscriptionInspection } from "./types.js";
 import { copyRecord } from "./validate.js";
 
 /** Optional incremental delivery for supported ordered top-K queries. */
@@ -19,11 +19,13 @@ export interface QuerySubscriptionHost {
     listener: (rows: Row[]) => void,
     onError?: (error: unknown) => void,
     incremental?: IncrementalSubscription,
+    inspect?: () => SubscriptionInspection,
   ): () => void;
 }
 
 interface Subscription {
   active: boolean;
+  inspect: (() => SubscriptionInspection) | undefined;
   evaluate: (() => Row[]) | undefined;
   incremental: IncrementalSubscription | undefined;
   listener: ((rows: Row[]) => void) | undefined;
@@ -71,6 +73,7 @@ export class SubscriptionStore implements QuerySubscriptionHost {
     listener: (rows: Row[]) => void,
     onError?: (error: unknown) => void,
     incremental?: IncrementalSubscription,
+    inspect?: () => SubscriptionInspection,
   ): () => void {
     if (typeof listener !== "function") {
       throw new Error("Subscription listener must be a function");
@@ -82,6 +85,7 @@ export class SubscriptionStore implements QuerySubscriptionHost {
     const initial = incremental === undefined ? evaluate() : incremental.initial();
     const subscription: Subscription = {
       active: true,
+      inspect,
       evaluate,
       incremental,
       listener,
@@ -115,11 +119,20 @@ export class SubscriptionStore implements QuerySubscriptionHost {
   #detach(subscription: Subscription): void {
     subscription.active = false;
     this.#subscriptions.delete(subscription);
+    subscription.inspect = undefined;
     subscription.evaluate = undefined;
     subscription.incremental = undefined;
     subscription.listener = undefined;
     subscription.onError = undefined;
     subscription.lastResult = undefined;
+  }
+
+  inspect(): SubscriptionInspection[] {
+    const result = [];
+    for (const subscription of this.#subscriptions) {
+      if (subscription.inspect) result.push(subscription.inspect());
+    }
+    return result;
   }
 
   /**

@@ -105,3 +105,20 @@ Subscriptions whose query has both `orderBy` and `limit` use an incremental orde
 - Deletes backfill from the index, batch cancellations produce no commit, and multiple subscribers share the index while keeping independent caches.
 - Full re-execution remains the correctness reference and the fallback for every unsupported shape: no `orderBy`, no `limit`, a disabled range index, a row without the sort field, transaction-created queries, and offline queries. This optimization adds no public API.
 - Reproducible via `npm run bench:top50`; see [TOP50.md](../bench/TOP50.md).
+
+## Inspecting a live query
+
+Call `db.inspect()` on an in-memory database when a subscription is slower than
+expected. The result contains collection names and row counts, equality-index
+fields, range-index build state and entry counts, and active subscription plans.
+It does not read or return rows, predicate values, or cursor keys.
+
+```js
+const { subscriptions } = db.inspect();
+console.table(subscriptions.map(({ collection, mode, reason }) => ({ collection, mode, reason })));
+```
+
+An incremental top-K plan reports `mode: "incremental"` and `reason: null`. A
+missing sort field switches it to `mode: "full"` with `reason: "missing sort field"`.
+Correcting the data does not revive that subscription: unsubscribe and subscribe
+again. Each report is fresh, does not build indexes, and omits stopped subscriptions.

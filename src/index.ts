@@ -6,6 +6,8 @@ export type {
   CollectionDelta,
   CommitEvent,
   Database,
+  DatabaseInspection,
+  SubscriptionInspection,
   Key,
   Query,
   Range,
