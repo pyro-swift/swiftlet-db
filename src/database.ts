@@ -1,3 +1,4 @@
+import { writeSnapshot } from "./snapshot.js";
 import { CollectionImpl } from "./collection.js";
 import {
   EqualityIndexSet,
@@ -29,6 +30,7 @@ import type {
   SubscriptionInspection,
   Key,
   Row,
+  Snapshot,
   Transaction,
   TransactionCollection,
 } from "./types.js";
@@ -67,7 +69,7 @@ function snapshotCommit(version: number, changes: CommitChanges): CommitEvent {
 }
 
 export class DatabaseImpl implements Database, QuerySubscriptionHost {
-  #collections = new Map<string, RowMap>();
+  readonly #collections: Map<string, RowMap>;
   #rangeIndexes = new Map<string, Map<string, RangeIndex>>();
   #equalityIndexes = new Map<string, EqualityIndexSet>();
   readonly #commitListeners = new Set<CommitListener>();
@@ -79,6 +81,19 @@ export class DatabaseImpl implements Database, QuerySubscriptionHost {
   readonly #pendingRows = new Map<string, RowMap>();
   readonly #subscriptions = new SubscriptionStore();
   readonly supportsIncrementalTopK = true;
+
+  constructor(collections = new Map<string, RowMap>()) {
+    this.#collections = collections;
+  }
+
+  snapshot(): Snapshot {
+    return writeSnapshot(this.#collections);
+  }
+
+  collection<T extends CollectionRecord<T>>(name: string): Collection<T> {
+    this.assertCollection(name);
+    return new CollectionImpl<T>(this, name);
+  }
 
   get version(): number {
     return this.#version;

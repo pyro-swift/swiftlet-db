@@ -101,8 +101,21 @@ export interface DatabaseInspection {
   readonly subscriptions: readonly SubscriptionInspection[];
 }
 
+/** Portable in-memory state. Indexes, subscriptions, and commit history are not data. */
+export interface Snapshot {
+  readonly format: "swiftlet-db-snapshot";
+  readonly formatVersion: 1;
+  readonly collections: readonly {
+    readonly name: string;
+    readonly records: readonly Row[];
+    readonly negativeZeros?: readonly (readonly [number, string])[];
+  }[];
+}
+
 export interface Database {
   inspect(): DatabaseInspection;
+  snapshot(): Snapshot;
+  collection<T extends CollectionRecord<T>>(name: string): Collection<T>;
   createCollection<T extends CollectionRecord<T>>(name: string): Collection<T>;
   readonly version: number;
   batch<R>(fn: (tx: Transaction) => R): R;
