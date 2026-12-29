@@ -500,6 +500,11 @@ export interface OfflineTestApi {
     retained: number,
     request: OfflineRetainedQueryRequest,
   ): Promise<OfflineCallResult<readonly unknown[]>>;
+  retainQuery(retained: number, limit?: number): Promise<OfflineCallResult<number>>;
+  readRetainedQuery(
+    retained: number,
+    operation: "exec" | "count" | "exists" | "subscribe",
+  ): Promise<OfflineCallResult<unknown>>;
   strictWriteSeam(request: StrictWriteSeamCase): Promise<StrictWriteSeamResult>;
   attemptSeam(request: AttemptSeamRequest): Promise<AttemptSeamResult>;
 }
@@ -1993,6 +1998,7 @@ export function install(
   const settledBatches = new Set<number>();
   let latestPending: number | null = null;
   const retainedCollections = new Map<number, OfflineCollection<TestRecord>>();
+  const retainedQueries = new Map<number, Query<TestRecord>>();
   let nextPending = 1;
   let nextRetained = 1;
 
@@ -2526,6 +2532,31 @@ export function install(
           query = query.limit(request.limit);
         }
         return query.exec();
+      });
+    },
+
+    retainQuery(retained, limit) {
+      return capture(() => {
+        const collection = retainedCollections.get(retained);
+        if (collection === undefined) {
+          throw new Error(`Unknown retained collection ${retained}`);
+        }
+        const query = collection.where({});
+        const id = nextRetained++;
+        retainedQueries.set(id, limit === undefined ? query : query.limit(limit));
+        return id;
+      });
+    },
+
+    readRetainedQuery(retained, operation) {
+      return capture<unknown>(() => {
+        const query = retainedQueries.get(retained);
+        if (query === undefined) throw new Error(`Unknown retained query ${retained}`);
+        if (operation === "subscribe") {
+          query.subscribe(() => {})();
+          return null;
+        }
+        return query[operation]();
       });
     },
 

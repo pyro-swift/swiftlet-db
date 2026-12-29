@@ -181,7 +181,10 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
 
   count(): number {
     const limit = this.#limit;
-    if (limit === 0) return 0;
+    if (limit === 0) {
+      this.#host?.assertReadable?.();
+      return 0;
+    }
     let count = 0;
     this.#visitMatches(() => {
       count += 1;
@@ -191,7 +194,10 @@ export class QueryImpl<T extends { readonly id: Key }> implements Query<T> {
   }
 
   exists(): boolean {
-    if (this.#limit === 0) return false;
+    if (this.#limit === 0) {
+      this.#host?.assertReadable?.();
+      return false;
+    }
     let found = false;
     this.#visitMatches(() => {
       found = true;

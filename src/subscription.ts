@@ -14,6 +14,8 @@ export interface IncrementalSubscription {
 /** A query can be subscribed only when it is bound to a database. */
 export interface QuerySubscriptionHost {
   readonly supportsIncrementalTopK?: boolean;
+  /** Check read lifetime when execution can return without visiting its source. */
+  assertReadable?(): void;
   subscribe(
     evaluate: () => Row[],
     listener: (rows: Row[]) => void,
