@@ -73,7 +73,7 @@ with `permission` or `capability` and do not create a database.
 
 ## Performance reference
 
-At 100,000 rows, updating a current top-50 row took 0.010 ms p50 and 0.032 ms p99. Retained heap: 11.4 MiB. Core gzip: 7,654 bytes. [v1.2.1 comparison data](../bench/results/compare.json).
+In release v1.2.1 (not the current development branch), updating a current top-50 row out of 100,000 took 0.010 ms p50 and 0.032 ms p99. Retained heap: 11.4 MiB. Core gzip: 7,654 bytes. [v1.2.1 comparison data](../bench/results/compare.json).
 
 ## Error handling guide
 

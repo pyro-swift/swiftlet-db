@@ -2,6 +2,8 @@
 
 Generated 2026-12-29T07:58:50.738Z by `npm run bench:compare`.
 
+Measured the published v1.2.1 core at [`8d4ac048`](https://github.com/pyro-swift/swiftlet-db/commit/8d4ac04858a3129908dcd7955f2c2e03b1cb07ea) using the comparison harness at [`277d7619`](https://github.com/pyro-swift/swiftlet-db/commit/277d7619b9fd6176dc233965030d08789a75aa61). These results describe that release only; subsequent development builds include additional APIs.
+
 ## Environment
 
 | Field | Value |

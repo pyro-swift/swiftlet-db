@@ -368,7 +368,7 @@ lines.push("");
 lines.push("## Semantic caveats");
 lines.push("");
 for (const caveat of node.meta.caveats) {
-  lines.push(`- ${caveat}`);
+  lines.push(`- ${caveat.replace(/KoiDB/g, "swiftletDB")}`);
 }
 lines.push("- All measured workloads run single-threaded on the main thread/event loop; no workers are used.");
 lines.push("");

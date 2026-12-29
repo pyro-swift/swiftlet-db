@@ -29,7 +29,7 @@ players.update("ada", { score: 300 });
 
 ## Performance
 
-At 100,000 rows, updating a current top-50 row took 0.010 ms p50 and 0.032 ms p99. Retained heap: 11.4 MiB. Core gzip: 7,654 bytes. [v1.2.1 results, Node 22 on Apple M5 Max](bench/COMPARE.md). A hand-written sorted Map was faster on this workload.
+In release v1.2.1 (not the current development branch), updating a current top-50 row out of 100,000 took 0.010 ms p50 and 0.032 ms p99. Retained heap: 11.4 MiB. Core gzip: 7,654 bytes. [v1.2.1 results, Node 22 on Apple M5 Max](bench/COMPARE.md). A hand-written sorted Map was faster on this workload.
 
 ## Need persistence?
 
