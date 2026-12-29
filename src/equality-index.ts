@@ -281,6 +281,8 @@ export class EqualityIndexSet {
   create(fields: readonly string[], rows: RowMap): void {
     if (this.#indexes.some((index) => sameFields(index.fields, fields))) return;
     if (this.#order === undefined) this.#order = [...rows.keys()];
+    // Unindexed deletions may leave stale keys; normalize before a backfill.
+    else if (this.#order.length !== rows.size) this.#rebuild(rows);
     this.#indexes.push(new EqualityIndex(fields, this.#order, rows));
     equalityIndexStats.builds += 1;
   }
