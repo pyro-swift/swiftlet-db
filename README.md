@@ -40,7 +40,7 @@ players.update("ada", { score: 300 });
 
 Use [`swiftletdb/offline`](docs/offline.md) for IndexedDB, single-writer access and checksummed backups.
 
-Works in browsers, Office.js add-ins and Node.js 20+. Uses flat records; no SQL or server sync.
+The core works in Node.js 20+ and in browsers. See the [worker and Office task-pane recipes](docs/recipes.md) for host limits. The offline entry supports tested desktop Chromium windows only.
 
 [React](docs/react.md) · [Migration](MIGRATION.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
