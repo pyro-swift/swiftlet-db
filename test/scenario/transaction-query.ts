@@ -1,4 +1,4 @@
-import type { Database, Query } from "../../src/index.js";
+import type { MemoryDatabase, Query } from "../../src/index.js";
 import type { OfflineDatabase } from "../../src/offline/index.js";
 
 interface RecordValue {
@@ -8,7 +8,7 @@ interface RecordValue {
 }
 
 /** Run the same lifecycle contract against a fresh memory or offline database. */
-export async function runTransactionQueryContract(db: Database | OfflineDatabase): Promise<number> {
+export async function runTransactionQueryContract(db: MemoryDatabase | OfflineDatabase): Promise<number> {
   let checks = 0;
   function equal(actual: unknown, expected: unknown, label: string): void {
     if (JSON.stringify(actual) !== JSON.stringify(expected)) {
