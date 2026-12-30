@@ -4,6 +4,14 @@ This changelog includes inherited upstream releases and changes to swiftletDB. T
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.2.2 — 2026-12-30
+
+### Fixed
+
+- Backfilling an equality index after deleting and reinserting an unindexed key
+  now preserves live row order without returning duplicate records.
+  [#108](https://github.com/pyro-swift/swiftlet-db/pull/108)
+
 ## 1.2.1 — 2026-12-27
 
 - Update `repository`, `homepage`, `bugs`, and `README.md` clone URLs to `https://github.com/pyro-swift/swiftlet-db`.
