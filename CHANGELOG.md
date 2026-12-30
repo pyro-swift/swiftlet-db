@@ -4,6 +4,31 @@ This changelog includes inherited upstream releases and changes to swiftletDB. T
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.3.0 — 2026-12-31
+
+### Added
+
+- `db.snapshot()` and `restoreSnapshot(input)` for portable, detached in-memory
+  data. `db.collection(name)` reopens an existing collection, including one
+  restored from a snapshot.
+- `db.inspect()` reports live collection, index, and subscription state.
+- The factories return `MemoryDatabase`; the existing structural `Database`
+  interface remains assignable by older adapters and mocks.
+
+### Changed
+
+- Unordered queries stop scanning when their limit has been reached.
+- Full subscription delivery avoids redundant result copies.
+- Memory and offline transactions share query lifecycle handling.
+
+### Fixed
+
+- Reject reads from closed offline databases, including zero-limit queries.
+- Isolate commit event snapshots between listeners.
+- Preserve live row order when creating an equality index after a key is
+  deleted and reinserted, avoiding duplicate results.
+- Reject symbol keys introduced during record copying.
+
 ## 1.2.1 — 2026-12-27
 
 - Update `repository`, `homepage`, `bugs`, and `README.md` clone URLs to `https://github.com/pyro-swift/swiftlet-db`.
