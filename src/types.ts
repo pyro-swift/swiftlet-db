@@ -113,11 +113,15 @@ export interface Snapshot {
 }
 
 export interface Database {
-  inspect(): DatabaseInspection;
-  snapshot(): Snapshot;
-  collection<T extends CollectionRecord<T>>(name: string): Collection<T>;
   createCollection<T extends CollectionRecord<T>>(name: string): Collection<T>;
   readonly version: number;
   batch<R>(fn: (tx: Transaction) => R): R;
   onCommit(listener: (commit: CommitEvent) => void): () => void;
+}
+
+/** A database returned by the in-memory factories. */
+export interface MemoryDatabase extends Database {
+  collection<T extends CollectionRecord<T>>(name: string): Collection<T>;
+  inspect(): DatabaseInspection;
+  snapshot(): Snapshot;
 }

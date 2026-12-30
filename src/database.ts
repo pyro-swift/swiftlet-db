@@ -25,7 +25,7 @@ import type {
   CollectionDelta,
   CollectionRecord,
   CommitEvent,
-  Database,
+  MemoryDatabase,
   DatabaseInspection,
   SubscriptionInspection,
   Key,
@@ -68,7 +68,7 @@ function snapshotCommit(version: number, changes: CommitChanges): CommitEvent {
   return { version, collections };
 }
 
-export class DatabaseImpl implements Database, QuerySubscriptionHost {
+export class DatabaseImpl implements MemoryDatabase, QuerySubscriptionHost {
   readonly #collections: Map<string, RowMap>;
   #rangeIndexes = new Map<string, Map<string, RangeIndex>>();
   #equalityIndexes = new Map<string, EqualityIndexSet>();

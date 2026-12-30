@@ -6,9 +6,13 @@ This document specifies the synchronous in-memory API exported from `swiftlet-db
 
 | Method / Property | Description |
 | --- | --- |
-| `createDb(): Database` | Creates an independent database. Collection names are unique within one database; separate databases are isolated. |
+| `createDb(): MemoryDatabase` | Creates an independent database. Collection names are unique within one database; separate databases are isolated. |
 | `db.version` | Monotonic count of data-changing commits. No-op writes and aborted batches do not increment it. |
 | `db.createCollection<T>(name)` | Creates a named collection. `name` must be a non-empty string. A duplicate name in the same database throws. |
+
+`Database` remains the base structural interface for existing adapters and mocks.
+The factories return `MemoryDatabase`, which adds `collection()`, `inspect()` and
+`snapshot()`.
 
 ## Save and restore
 
