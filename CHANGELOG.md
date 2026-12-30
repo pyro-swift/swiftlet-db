@@ -137,7 +137,7 @@ record is
 - The 0.1.0 in-memory API remains available. The 1.0.0 core adds `db.version`,
   `db.batch`, `query.range`, `query.subscribe`, and the related types.
 - 0.1.0 had no durable browser format. The 1.0.0 offline format and backup format
-  are the first released formats; see [`MIGRATION.md`](MIGRATION.md).
+  are the first released formats; see [migration guide](docs/migration.md).
 - No runtime dependencies, Node built-ins in the browser entries, `eval`, or
   `new Function`.
 - Node.js `>=20` is declared by `engines`; CI exercises Node 20 and 22. Node
@@ -156,7 +156,7 @@ record is
   `OFFLINE_ERROR_CODES` exports.
 - Real rc.1 fixture and browser upgrade/recovery suite covering interruption,
   quota, cleanup, backup restore, and real v1 client downgrade refusal.
-- Migration and backup recovery documented in `MIGRATION.md` and ADR 0002/0003.
+- Migration and backup recovery documented in `docs/migration.md` and ADR 0002/0003.
 
 ## 1.0.0-rc.1 (candidate)
 

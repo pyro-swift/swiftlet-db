@@ -176,7 +176,7 @@ async function main(): Promise<void> {
         "README.md",
         "SECURITY.md",
         "CHANGELOG.md",
-        "MIGRATION.md",
+        "docs/migration.md",
         "docs/SUPPORT.md",
       ];
       for (const path of required) {
@@ -294,7 +294,7 @@ async function main(): Promise<void> {
     });
 
     await check("documents", async () => {
-      for (const path of ["SECURITY.md", "CHANGELOG.md", "MIGRATION.md", "docs/SUPPORT.md"]) {
+      for (const path of ["SECURITY.md", "CHANGELOG.md", "docs/migration.md", "docs/SUPPORT.md"]) {
         const text = await readFile(join(installed, path), "utf8");
         if (text.trim().length < 40) throw new Error(`${path} is not a real document`);
       }

@@ -1,13 +1,6 @@
 # Offline application rehearsal
 
-This directory holds a small, real application used for the inherited 1.0 release rehearsal. It is not a demo that reads `src/` directly: the driver packs
-the package with `npm pack`, installs the tarball into a clean consumer, and
-bundles `app.js` against the installed `swiftlet-db/offline` entry. If the packed
-entry fails to load, the rehearsal fails.
-
-This is project-built engineering evidence. It is not a third-party
-application/adopter run; the named-adopter release gate remains human-owned and
-open in [`docs/RELEASE-GATES.md`](../docs/RELEASE-GATES.md).
+The driver packs and installs the library into a clean consumer, then bundles the app against the installed `swiftlet-db/offline` entry. The run exercises the packed package in a persistent browser profile.
 
 The app keeps orders and inventory in one durable offline database. It shows an
 orders table backed by a live subscription, stages order and inventory edits,

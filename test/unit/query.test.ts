@@ -590,7 +590,7 @@ test("cursor pages on an ordered range use the index", () => {
     words.insert({ id: "m", value: "mango" });
     words.insert({ id: "a", value: "apple" });
     words.insert({ id: "k", value: "kiwi" });
-    words.insert({ id: "b", value: "banana" });
+    words.insert({ id: "b", value: "berry" });
     for (const direction of ["asc", "desc"] as const) {
       const query = words.range("value", { gte: "b" }).orderBy("value", direction);
       assert.deepEqual(pageThrough(query, 1), keys(query.exec()));
@@ -681,23 +681,23 @@ test("pages across missing and mixed scalar values", () => {
   rows.insert({ id: "one", value: 1 });
   rows.insert({ id: "two", value: 2 });
   rows.insert({ id: "apple", value: "apple" });
-  rows.insert({ id: "banana", value: "banana" });
+  rows.insert({ id: "berry", value: "berry" });
 
   const asc = rows.where({}).orderBy("value", "asc");
   assert.deepEqual(keys(asc.exec()), [
-    1, 3, "b", "null", "false", "true", "one", "two", "apple", "banana",
+    1, 3, "b", "null", "false", "true", "one", "two", "apple", "berry",
   ]);
   assert.deepEqual(
     keys(asc.after(undefined, 1).exec()),
-    [3, "b", "null", "false", "true", "one", "two", "apple", "banana"],
+    [3, "b", "null", "false", "true", "one", "two", "apple", "berry"],
   );
   assert.deepEqual(keys(asc.after(undefined, "b").exec()), [
-    "null", "false", "true", "one", "two", "apple", "banana",
+    "null", "false", "true", "one", "two", "apple", "berry",
   ]);
 
   const desc = rows.where({}).orderBy("value", "desc");
   assert.deepEqual(keys(desc.exec()), [
-    "banana", "apple", "two", "one", "true", "false", "null", 1, 3, "b",
+    "berry", "apple", "two", "one", "true", "false", "null", 1, 3, "b",
   ]);
   assert.deepEqual(keys(desc.after(undefined, 1).exec()), [3, "b"]);
   assert.deepEqual(keys(desc.after(undefined, "b").exec()), []);

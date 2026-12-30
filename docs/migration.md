@@ -10,10 +10,7 @@ Install `swiftlet-db` from npm. Change imports from `swiftletdb`, `@ee-/bananadb
 Existing offline databases keep their IndexedDB names, writer locks, and
 recovery database names. Existing `koidb-backup` files remain readable. These legacy identifiers are
 part of the storage protocol, not branding; changing them would break discovery
-of old databases, single-writer exclusion, or backup imports. The published
-upstream npm package is unaffected. Developer/test/benchmark environment variables
-now use `SWIFTLETDB_` rather than `BANANADB_`; historical benchmark receipts are
-retained without relabeling.
+of old databases, single-writer exclusion, or backup imports. The published upstream npm package is unaffected.
 
 ## From 0.1.0 to 1.0.0
 
@@ -47,8 +44,7 @@ transaction handle for all batch writes.
 1.0.x is still ESM-only, still has zero runtime dependencies, and still ships
 declarations. It requires Node.js >=20; CI tests Node 20 and 22, and Node 18 is
 EOL and unsupported. `package.json` now declares `./offline` in `exports`, and the
-tarball includes `LICENSE`, `SECURITY.md`, `CHANGELOG.md`, `MIGRATION.md`, and
-`docs/SUPPORT.md`.
+tarball includes the license, security policy, changelog, migration and support guides.
 
 ## Supported formats
 
@@ -92,7 +88,6 @@ copy.
 
 ```ts
 import {
-  clearMigrationRecovery,
   openOfflineDb,
   readMigrationRecovery,
   restoreBackup,
@@ -111,15 +106,15 @@ try {
     // Compare records, order, sequences and version before switching.
     await recovered.close();
   }
-  await clearMigrationRecovery("orders");
   throw error;
 }
 ```
 
 `readMigrationRecovery` returns the retained v1 backup or `null`.
 `restoreBackup` validates it and creates a new v2 database; it never overwrites.
-Recovery targets must be different names. `clearMigrationRecovery` is also safe
-when no copy exists.
+Recovery targets must be different names. Keep the recovery copy until you
+have verified the recovered data and saved a separate backup; then call
+`clearMigrationRecovery("orders")`. It is safe when no copy exists.
 
 ## Failure behavior
 
