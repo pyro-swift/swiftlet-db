@@ -84,6 +84,64 @@ test("backfill after data and duplicate declarations are idempotent", () => {
   assert.deepEqual(check(rows, { status: "open" }), [1, 3, 4]);
 });
 
+test("backfilling after an unindexed delete and same-key insert preserves one row per key", () => {
+  const db = createDb();
+  const rows = db.createCollection<Row>("rows");
+  rows.insert({ id: 1, projectId: "p" });
+  rows.insert({ id: 2, projectId: "p" });
+  rows.insert({ id: 3, projectId: "p" });
+  rows.createIndex(["status"]);
+  rows.delete(1);
+  rows.insert({ id: 1, projectId: "p", status: "open" });
+
+  const expected = [2, 3, 1];
+  assert.deepEqual(scan(rows, { projectId: "p" }), expected);
+  const version = db.version;
+  rows.createIndex(["projectId"]);
+  assert.deepEqual(check(rows, { projectId: "p" }), expected);
+  assert.equal(rows.where({ projectId: "p" }).count(), 3);
+  assert.deepEqual(check(rows, { status: "open" }), [1]);
+  assert.equal(db.version, version);
+});
+
+test("repeated direct and transactional reinserts backfill new indexes in live row order", () => {
+  const db = createDb();
+  const rows = db.createCollection<Row>("rows");
+  for (let id = 1; id <= 8; id += 1) {
+    rows.insert({ id, projectId: "p", ...(id % 2 === 0 ? { status: "open" } : {}) });
+  }
+  rows.createIndex(["status"]);
+
+  rows.delete(1);
+  rows.insert({ id: 1, projectId: "p" });
+  db.batch((tx) => { tx.collection<Row>("rows").delete(1); });
+  db.batch((tx) => { tx.collection<Row>("rows").insert({ id: 1, projectId: "p", status: "open" }); });
+  rows.delete(3);
+  rows.insert({ id: 3, projectId: "p", status: "open" });
+  rows.delete(2);
+  rows.insert({ id: 2, projectId: "p", status: "open" });
+
+  const expected = [4, 5, 6, 7, 8, 1, 3, 2];
+  const existing = [4, 6, 8, 1, 3, 2];
+  assert.deepEqual(scan(rows, { projectId: "p" }), expected);
+  assert.deepEqual(check(rows, { status: "open" }), existing);
+  const version = db.version;
+  const before = rows.where({}).exec();
+
+  rows.createIndex(["projectId"]);
+  assert.deepEqual(check(rows, { projectId: "p" }), expected);
+  assert.equal(rows.where({ projectId: "p" }).count(), 8);
+  assert.deepEqual(ids(rows.where({ projectId: "p" }).limit(4).exec()), expected.slice(0, 4));
+  assert.deepEqual(check(rows, { status: "open" }), existing);
+
+  rows.createIndex(["projectId", "status"]);
+  assert.deepEqual(check(rows, { projectId: "p", status: "open" }), existing);
+  rows.createIndex(["projectId"]);
+  assert.deepEqual(check(rows, { projectId: "p" }), expected);
+  assert.equal(db.version, version);
+  assert.deepEqual(rows.where({}).exec(), before);
+});
+
 test("null is indexed and missing fields are not", () => {
   resetEqualityIndexStats();
   const db = createDb();
