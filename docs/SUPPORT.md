@@ -1,81 +1,23 @@
-# Support, limits, and error handling
+# Support and recovery
 
-## Release owner
+## Supported environments
 
-[pyro-swift](https://github.com/pyro-swift) maintains [swiftlet-db on npm](https://www.npmjs.com/package/swiftlet-db). See [SECURITY.md](../SECURITY.md) for private reporting.
+| Mode | Environment |
+| --- | --- |
+| In-memory core | Node.js 20+ and browsers |
+| Offline | Desktop Chromium windows in a secure context (HTTPS or loopback) |
 
-## Support matrix
+CI is configured for Node 20/22 and bundled Playwright Chromium. The offline release rehearsal ran on Chrome Stable 158.0.8127.108, macOS 26.5.2, Apple M5 Max, on 2026-12-04. See the [benchmark reference](https://github.com/pyro-swift/swiftlet-db/blob/main/bench/REFERENCE.md) and [rehearsal](https://github.com/pyro-swift/swiftlet-db/tree/main/rehearsal).
 
-swiftletDB has two modes. The in-memory core is synchronous and dependency-free.
-The optional `swiftlet-db/offline` entry is a durable single-writer browser database
-and is supported only in the environments below.
+Offline mode requires IndexedDB, Web Locks, persistent storage permission, strict IndexedDB durability, and Web Crypto. Firefox, Safari, WebKit, mobile browsers, worker contexts, and Node.js are outside the offline support matrix. See [worker and Office recipes](https://github.com/pyro-swift/swiftlet-db/blob/main/docs/recipes.md).
 
-| Surface | Status | Tested environment | Evidence |
-| --- | --- | --- | --- |
-| In-memory core, Node | Supported | Node 20 and Node 22 in CI. `package.json` requires `node >=20`; Node 18 is EOL and unsupported. | `.github/workflows/ci.yml`, `npm test` |
-| In-memory core, browser | Supported | Bundled Playwright Chromium 1255 (Chrome for Testing 159.0.8154.6) on `ubuntu-latest`; local Chromium and Chrome Stable runs. | `npm run test:browser`, `npm run test:pack` |
-| Offline durable mode | Supported on tested desktop Chromium only | **Google Chrome Stable 158.0.8127.108**, macOS 26.5.2 (Darwin 25.5.0), arm64, Apple M5 Max (18 physical/logical cores, about 36 GiB RAM). Tested with Playwright persistent profiles through `channel: "chrome"` on 2026-12-04; the 2026-12-02 and 2026-12-03 runs used Chrome Stable 158.0.8127.89. | `bench/REFERENCE.md`, `npm run test:chrome:required`, `npm run test:rehearsal` |
-| Offline durable mode, CI | Supported as a Chromium check | Bundled Playwright Chromium 1255 (Chrome for Testing 159.0.8154.6) on `ubuntu-latest`, Node 20/22. | `npm run test:offline`, `npm run test:pack` |
-| Offline durable mode, Firefox/Safari/WebKit/mobile | Not supported in 1.0 | No capability matrix has been run. In-memory use may still work, but it is not a durable-data promise. | — |
-| Node file persistence | Not provided | The offline entry is browser-only; a Node context reports `capability`. | `src/offline`, `npm run test:pack` |
-| Server sync, multi-device replication, online multi-writer | Not provided | Out of scope for 1.0. | `ROADMAP.md` |
+## Keeping data safe
 
-Offline mode supports desktop Chromium windows only. Web Workers and MV3 service workers cannot request persistent storage with the window-only [persist() API](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist). Office on Mac (WKWebView) is unsupported for offline use. See [worker and Office recipes](https://github.com/pyro-swift/swiftlet-db/blob/main/docs/recipes.md).
-
-A secure context is required for offline mode: HTTPS, or a loopback origin such
-as `http://127.0.0.1` during development. `probeOfflineSupport()` reports
-IndexedDB, Web Locks, the Persistent Storage API, persistent status, strict
-IndexedDB durability, and Web Crypto checksum capability. `createOfflineDb` and `openOfflineDb` request persistent
-storage and require strict durability; if the browser denies either, they fail
-with `permission` or `capability` and do not create a database.
-
-## Known limits
-
-- **Power loss and hardware failure are outside the durability promise.** The
-  supported durability claim is recovery after a page unload or browser-process
-  exit on the tested matrix. A machine power loss, operating-system crash,
-  filesystem failure, or device damage is not covered. The `"strict"` IndexedDB
-  durability hint is a browser-level mechanism, not a hardware guarantee.
-- **Storage eviction can still remove data.** Persistent storage is requested
-  before a database is created, but browsers and operating systems can evict
-  site data under storage pressure or policy. Keep an export outside the site
-  for any data that matters.
-- **Clearing site data or losing the profile loses the only on-device copy.**
-  There is no server copy. The saved backup JSON is the recovery path.
-- **One writer per database.** A database-level exclusive Web Lock is held until
-  `close()` or document destruction. Other tabs receive `busy`. A lock is never
-  stolen on a timeout; the new owner must wait for the previous owner to exit.
-- **Quota failures are explicit and preserve committed data.** A quota-rejected
-  batch changes nothing and does not notify subscribers. Free space or export a
-  backup; retrying after a failed batch is safe.
-- **Browser support is narrow in 1.0.** Other engines must pass the same
-  capability and fault matrix before they can be advertised. Do not enable
-  offline mode based only on IndexedDB availability.
-- **The backup checksum is integrity, not authenticity.** It detects accidental
-  or malicious modification of the backup content. It is not a signature, and
-  it does not prove who created the file. Backups and stored records are not
-  encrypted; same-origin code, browser extensions, and profile access can read
-  them.
-- **Backup size is proportional to the database.** There is no incremental
-  export. Restore needs enough free space for a second full copy until the old
-  database is deleted, and it requires an unused destination name.
-- **A hard kill during restore can leave an empty destination.** It has the
-  v2 stores but no metadata, so a same-name retry reports `already_exists`. Remove that record-free database with browser site-data or
-  IndexedDB tooling, then retry. Ordinary validation, quota, and transaction
-  failures are cleaned up by `restoreBackup` itself.
-- **The current database format is v2; v1 is read-only upgrade input.** A real
-  `1.0.0-rc.1` fixture and frozen client are rehearsed: opening v1 in the
-  current client migrates it atomically to v2, and a v1 client refuses the v2
-  database or backup as `format_too_new`. See [`MIGRATION.md`](../MIGRATION.md).
-- **Migration needs space for a full v1 recovery copy.** `openOfflineDb` writes
-  a standard v1 backup to `koidb-recovery:${name}` before rewriting records and
-  removes it only after the v2 snapshot verifies. A quota failure or interruption
-  leaves the v1 database intact and a restorable copy; `readMigrationRecovery`
-  and `restoreBackup` are the documented recovery path.
-
-## Performance reference
-
-In release v1.2.1 (not the current development branch), updating a current top-50 row out of 100,000 took 0.010 ms p50 and 0.032 ms p99. Retained heap: 11.4 MiB. Core gzip: 7,654 bytes. [v1.2.1 comparison data](../bench/results/compare.json).
+- Offline mode supports one writer per database. Other documents receive `busy` until the owner closes. There is no server sync or multi-device replication.
+- Acknowledged commits on the tested matrix survive page unload and browser-process exit. Strict IndexedDB durability does not guarantee recovery after power loss or hardware failure. Keep exports outside the site for storage eviction, device loss, or machine failure.
+- Backups are complete snapshots. SHA-256 checksums detect modified content; they do not authenticate the author. Records and backups are not encrypted.
+- Restore requires an unused name and space for a second copy. A hard kill can leave an empty destination; verify it is empty before removing it with browser IndexedDB tooling and retrying that name.
+- Current databases and backups use format v2. The [migration guide](migration.md) covers the v1 upgrade, recovery copies, interruption, and downgrade refusal.
 
 ## Error handling guide
 

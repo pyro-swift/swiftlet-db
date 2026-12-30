@@ -4,7 +4,7 @@
 
 ## Requirements and capability probing
 
-Offline mode requires a secure context (HTTPS or loopback such as `http://127.0.0.1`) and a tested desktop Chromium environment. Other engines must pass the same capability matrix before they are supported. See [SUPPORT.md](SUPPORT.md) for the full browser/Node matrix and known limits.
+Offline mode requires a secure context (HTTPS or loopback such as `http://127.0.0.1`) and a tested desktop Chromium environment. See [SUPPORT.md](SUPPORT.md) for the full browser/Node matrix and known limits.
 
 Creating and opening require IndexedDB, Web Locks, persistent storage permission, strict IndexedDB durability, and Web Crypto (`crypto.subtle`) for SHA-256 checksums:
 
@@ -96,7 +96,7 @@ All offline errors extend `OfflineError` and expose a stable `code` listed in `O
 Records are keyed by `[collection, sequence, id]` so persisted insertion order does not depend on ids.
 
 - **Format v2 (current)**: each record value is `{ row, checksum }`, where the lowercase SHA-256 checksum covers canonical `{collection, sequence, id, value}`.
-- **Format v1 (legacy)**: uses the same key, stores the row directly, and has no per-record checksum. `openOfflineDb` validates and migrates v1 in place to v2. See [MIGRATION.md](../MIGRATION.md) and [0002-offline-format.md](https://github.com/ee-/swiftletDB/blob/main/docs/adr/0002-offline-format.md).
+- **Format v1 (legacy)**: uses the same key, stores the row directly, and has no per-record checksum. `openOfflineDb` validates and migrates v1 in place to v2. See [migration guide](migration.md) and [offline format](adr/0002-offline-format.md).
 - **Downgrade protection**: a v1 client opening a v2 database reports `OfflineFormatTooNewError` (`format_too_new`) before reads or writes and must not delete, recreate, or downgrade it. Current clients read v1 only to migrate and never write it.
 - Exported constants: `FORMAT_VERSION` (`2`), `LEGACY_FORMAT_VERSION` (`1`), `BACKUP_FORMAT_VERSION` (`2`), and `OFFLINE_ERROR_CODES`.
 
@@ -104,7 +104,6 @@ Opening a v1 database writes a complete v1 recovery backup to the separate Index
 
 ```ts
 import {
-  clearMigrationRecovery,
   readMigrationRecovery,
   restoreBackup,
 } from "swiftlet-db/offline";
@@ -115,10 +114,9 @@ if (recovery) {
   // Compare records, order, sequences, and version before switching.
   await restored.close();
 }
-await clearMigrationRecovery("orders");
 ```
 
-`readMigrationRecovery` returns a standard v1 backup or `null`; `restoreBackup` accepts it and writes a v2 database under a new name without overwriting an existing database.
+`readMigrationRecovery` returns a standard v1 backup or `null`; `restoreBackup` accepts it and writes a v2 database under a new name without overwriting an existing database. Keep the recovery copy until you have verified the recovered data and saved a separate backup; then call `clearMigrationRecovery("orders")`.
 
 ## Backup and restore
 
@@ -135,7 +133,7 @@ await db.close();
 const orders = restored.collection<Order>("orders");
 ```
 
-- **Backup format v2**: contains format name/version, database format version, database id, source name, collection order, per-collection sequence counters, committed version, creation time, every record in persisted order with its per-record SHA-256 checksum, and a top-level SHA-256 checksum over canonical content. It is self-contained and does not reference the source site. Legacy v1 backups are accepted as read-only input and restored as v2; v2 backups are refused by v1 clients as `format_too_new`. See [0003-backup-format.md](https://github.com/ee-/swiftletDB/blob/main/docs/adr/0003-backup-format.md).
+- **Backup format v2**: contains format name/version, database format version, database id, source name, collection order, per-collection sequence counters, committed version, creation time, every record in persisted order with its per-record SHA-256 checksum, and a top-level SHA-256 checksum over canonical content. It is self-contained and does not reference the source site. Legacy v1 backups are accepted as read-only input and restored as v2; v2 backups are refused by v1 clients as `format_too_new`. See [backup format](adr/0003-backup-format.md).
 - **`restoreBackup(backup, { name })`**: validates the entire backup before opening IndexedDB, creates a new database under an unused name, writes metadata and all records in one strict transaction, verifies the result, and returns an opened handle. The restored database keeps the source id, collections, values, order, sequence counters, version, and creation time; only the database name changes.
 - **Failure safety**: restore never overwrites an existing database (`already_exists`) and never modifies the source database. Truncated JSON, bad checksums, unknown or too-new backup formats, invalid metadata/records, duplicate ids or sequences, inconsistent version/counter data, and quota failures leave the source untouched and clean up any destination state. Duplicates are rejected as `corruption`; restore never merges or deduplicates records.
 - **Kill boundaries**: a process kill during schema creation or the strict write can leave an empty destination database (stores exist without metadata), causing a same-name retry to report `already_exists`; remove that empty database via browser site-data or IndexedDB tooling and retry. A kill after the strict write completes leaves a complete database. Migration interruption tests use real page termination at copy/meta/cleanup boundaries; whole-browser SIGKILL evidence covers the normal save path.

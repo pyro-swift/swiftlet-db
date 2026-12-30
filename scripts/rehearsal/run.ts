@@ -1038,7 +1038,7 @@ async function main(): Promise<void> {
           "LICENSE",
           "README.md",
           "CHANGELOG.md",
-          "MIGRATION.md",
+          "docs/migration.md",
           "SECURITY.md",
         ]) {
           if (!packedPaths.has(required)) {

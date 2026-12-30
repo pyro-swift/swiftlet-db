@@ -9,7 +9,7 @@ The TypeScript ESM library lives in `src/`. Unit, acceptance, and type tests liv
 - Run `npm ci` to install the locked development dependencies.
 - Run `npm run build` to emit JavaScript and type declarations to `dist/`.
 - Run `npm run check` for strict TypeScript and type regression checks.
-- Run `npm test` for the build, type checks, Node tests, Chromium checks, and package validation. See the README for individual suites.
+- Run `npm test` for the build, type checks, Node tests, Chromium checks, and package validation. See [the contributor guide](.github/CONTRIBUTING.md) for individual suites.
 
 Use two-space indentation and `.js` extensions in relative imports. Keep tests on public behavior where possible. When changing query or update semantics, replay the seeded scenarios against the reference model.
 
@@ -21,7 +21,7 @@ Use a short, scoped summary such as `fix: preserve optional collection fields`. 
 
 ### Issue tracker
 
-Track issues and specs in GitHub Issues for `PyroSwift-Studio/swiftletDB`.
+Track issues and specs in GitHub Issues for `pyro-swift/swiftlet-db`.
 
 ### Triage labels
 

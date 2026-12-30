@@ -1,15 +1,15 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg" />
-  <img alt="swiftletDB" src="docs/assets/logo-light.svg" width="210" height="44" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pyro-swift/swiftlet-db/main/docs/assets/logo-dark.svg" />
+  <img alt="swiftletDB" src="https://raw.githubusercontent.com/pyro-swift/swiftlet-db/main/docs/assets/logo-light.svg" width="210" height="44" />
 </picture>
 
-An in-memory database for JavaScript.
+A small in-memory database for JavaScript.
 
 Zero dependencies. Live queries, atomic batches, optional IndexedDB persistence.
 
-[Download the live leaderboard](https://github.com/pyro-swift/swiftlet-db/raw/refs/heads/main/demo/leaderboard.html) (open the HTML file in your browser).
+[Try the live leaderboard](https://github.com/pyro-swift/swiftlet-db/raw/refs/heads/main/demo/leaderboard.html) (download and open in your browser).
 
-[API](docs/api.md) | [Offline](docs/offline.md) | [Benchmarks](bench/COMPARE.md) | [MIT](LICENSE)
+[API](https://github.com/pyro-swift/swiftlet-db/blob/main/docs/api.md) | [Offline](https://github.com/pyro-swift/swiftlet-db/blob/main/docs/offline.md) | [Benchmarks](https://github.com/pyro-swift/swiftlet-db/blob/main/bench/COMPARE.md) | [React](https://github.com/pyro-swift/swiftlet-db/blob/main/docs/react.md)
 
 ## Get started
 
@@ -31,14 +31,10 @@ players.update("ada", { score: 300 });
 
 ## Performance
 
-In release v1.2.1 (not the current development branch), updating a current top-50 row out of 100,000 took 0.010 ms p50 and 0.032 ms p99. Retained heap: 11.4 MiB. Core gzip: 7,654 bytes. [v1.2.1 results, Node 22 on Apple M5 Max](bench/COMPARE.md). A hand-written sorted Map was faster on this workload.
+With v1.2.1, updating a current top-50 row in a dataset of 100,000 rows took 0.010 ms p50 and 0.032 ms p99. Retained heap: 11.4 MiB. Core gzip: 7,654 bytes. [Full results and methodology](https://github.com/pyro-swift/swiftlet-db/blob/main/bench/COMPARE.md) (Node 22, Apple M5 Max).
 
-## Need persistence?
+## Where it runs
 
-Use [`swiftlet-db/offline`](docs/offline.md) for IndexedDB, single-writer access and checksummed backups.
+The core works in Node.js 20+ and browsers. Use [swiftlet-db/offline](https://github.com/pyro-swift/swiftlet-db/blob/main/docs/offline.md) for IndexedDB in supported desktop Chromium windows, with single-writer access and checksummed backups. See [worker and Office task-pane recipes](https://github.com/pyro-swift/swiftlet-db/blob/main/docs/recipes.md) for other environments.
 
-The core works in Node.js 20+ and in browsers. See the [worker and Office task-pane recipes](docs/recipes.md) for host limits. The offline entry supports tested desktop Chromium windows only.
-
-[React](docs/react.md) | [Migration](MIGRATION.md) | [Changelog](CHANGELOG.md) | [Contributing](CONTRIBUTING.md)
-
-Based on [the upstream project](https://github.com/ee-/bananaDB).
+[Migration](docs/migration.md) | [Changelog](CHANGELOG.md) | [Contributing](https://github.com/pyro-swift/swiftlet-db/blob/main/.github/CONTRIBUTING.md) | [MIT](LICENSE)

@@ -1,6 +1,6 @@
 # Benchmark guide
 
-The checked-in results retain their original bananaDB version labels and measurement provenance.
+Historical measurements retain their original version labels and provenance.
 
 Reproducible Node and Chromium comparison at 10,000 and 100,000 orders. The
 benchmark core in `bench/core/` is pure TypeScript with no Node built-ins and is
@@ -9,7 +9,7 @@ bundled for the browser; the runners only add environment capture and file I/O.
 ## Commands
 
 ```sh
-npm install
+npm ci
 npm run bench:node
 npm run bench:browser
 npm run bench:report

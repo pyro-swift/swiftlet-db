@@ -1,7 +1,7 @@
 {
   "name": "swiftlet-db",
   "version": "1.2.1",
-  "description": "An in-memory database for JavaScript (~7.5 KiB gzipped).",
+  "description": "An in-memory database for JavaScript.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -20,7 +20,7 @@
     "LICENSE",
     "SECURITY.md",
     "CHANGELOG.md",
-    "MIGRATION.md",
+    "docs/migration.md",
     "docs/SUPPORT.md"
   ],
   "sideEffects": false,
